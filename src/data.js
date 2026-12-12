@@ -32,18 +32,40 @@ export const TYPE_NAMES = { G: 'Ground', F: 'Aircraft', A: 'Armored' };
 export const STARTER_DECK = [...Array(5).fill('infantry'), 'recon', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'rifle', 'escort', 'machine'];
 export const BASE_RECRUITS = new Set(['infantry', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'escort', 'machine']);
 
-export const CAMPAIGN_LENGTH = 15;
+export const CAMPAIGN_LENGTH = 16;
 
 export const modifiers=[{t:"G",p:1,n:"Ground units +1 Power"},{t:"A",p:-2,n:"Armored units −2 Power"},{t:"F",p:1,n:"Aircraft units +1 Power"},{t:"G",p:-1,n:"Ground units −1 Power"},{t:"A",p:1,n:"Armored units +1 Power"},{t:"F",p:-1,n:"Aircraft units −1 Power"}];
 
-export const enemyBuilds=[{n:'Ground',base:[...Array(5).fill('infantry'),'rifle','rifle','machine','machine','commander','drill','veteran','mortar','sniper'],up:[['turret','reinforce'],['anti','saboteur'],['junker','tank'],['medic','rescue']]},{n:'Aerial',base:[...Array(4).fill('infantry'),'recon','recon','firefly','firefly','escort','escort','hawker','hawker','supplyplane','tank'],up:[['fighter','dive'],['para','support'],['carpet','gladiator'],['coms','warblimp']]},{n:'Armored',base:[...Array(5).fill('infantry'),'rifle','rifle','jeep','jeep','light','light','tank','tank','artillery'],up:[['gas','dingo'],['truck','flak'],['goliath','panzer'],['outpost','rover']]}];
-
-export const bosses=[
-{n:'Iron Infantry',d:[...Array(5).fill('infantry'),'rifle','rifle','machine','machine','commander','commander','drill','drill','officer','officer','medic','medic','mortar','reinforce','rescue','saboteur','anti','turret','armescort','junker','bombadier']},
-{n:'Sky Fortress',d:['infantry','infantry','infantry','coms','coms','recon','recon','firefly','firefly','escort','escort','escort','hawker','hawker','pacifier','pacifier','supplyplane','fighter','dive','support','gladiator','carpet','grumman','foxtrot','deployer','warblimp']},
-{n:'Steel Legion',d:['infantry','infantry','infantry','rifle','rifle','mad','mad','jeep','jeep','light','light','tank','tank','truck','truck','fracker','fracker','flak','abrahm','rover','panzer','goliath','outpost','sweeper','rocket','sherman']}];
-
-export const lateAdds=[['armescort','officer','bombadier','commander','drill','turret'],['pacifier','bugger','foxtrot','grumman','deployer','escort'],['scrapper','abrahm','sweeper','rocket','hellcat','goliath']];
+// Independently constructed and simulation-balanced campaign decks.
+const deck = (n, cards, strategy) => ({ n, d: cards.split(' '), strategy });
+export const enemyTiers = [
+ [
+  deck("Infantry Division", "infantry infantry infantry infantry scout recon medic rifle machine commander drill veteran mortar tank", "Ground formations and field support."),
+  deck("Black Watch Division", "infantry infantry officer engineer recon littleman scrapper fracker flamethrower shadow basterds panzer sweeper tank", "Discard pressure and battlefield disruption."),
+  deck("Quartermaster Division", "infantry infantry officer recon recon presser engineer armsdealer footman supplyplane truck rover bulldozer tank", "Card draw, reliable supply and logistics."),
+  deck("Supply Corps", "infantry infantry recon recon officer armsdealer footman supplyplane truck rover light cruiser tank foxtrot", "Hand improvements and supply generation."),
+  deck("Iron Spear Division", "infantry infantry harley harley recon jeep mad supplyplane light light hellcat tank sherman goliath", "Mobile vehicles and mechanized support."),
+ ],
+ [
+  deck("Vanguard Division", "infantry infantry infantry officer recon rifle rifle machine flamethrower drill armescort veteran commander easycompany junker fieldcommander", "Coordinated infantry and battlefield support."),
+  deck("Night Raid Division", "fracker infantry infantry littleman littleman scrapper engineer flamethrower flamethrower shadow basterds survivor sweeper sweeper easycompany fieldcommander", "Discard pressure and self-discard combinations."),
+  deck("Aerial Division", "scout infantry engineer recon recon pacifier pacifier fighter escort dive hawker supplyplane tank jeep bugger salvado", "Flexible aircraft and tactical reinforcement."),
+  deck("Armored Division", "infantry infantry infantry engineer recon harley medic scout jeep hellcat light dingo tank artillery flak supplyplane", "Mechanized formations and anti-air support."),
+  deck("Falcon Squadron", "pacifier infantry infantry recon recon pacifier fighter escort dive hawker bugger supplyplane pathrazer tank carpet salvado", "Aircraft formations and rapid reinforcement."),
+ ],
+ [
+  deck("Phoenix Division", "infantry infantry officer recon recon engineer rifle searchparty searchparty armsdealer rifle easycompany chief rescue easycompany tank junker fieldcommander", "Sacrifice, recovery and resilient ground forces."),
+  deck("Air Armada", "flak infantry infantry recon recon pacifier fighter dive escort hawker coms dogfighter twinster pathrazer salvado tank warblimp airchief", "Aircraft formations and discounted air power."),
+  deck("Fortress Division", "infantry infantry presser presser recon jeep jeep truck mad flak light hellcat hellcat rocket outpost tank sherman goliath", "Armored strongholds and anti-air defenses."),
+  deck("Ghost Army", "fracker infantry infantry littleman littleman scrapper scrapper engineer flamethrower flamethrower shadow shadow basterds survivor survivor sweeper sweeper fieldcommander", "Disrupt hands and exploit discarded units."),
+  deck("War Machine Division", "infantry infantry recon recon officer armsdealer armsdealer armsdealer deployer truck supplyplane raptor cruiser easycompany easycompany foxtrot grumman fieldcommander", "Industrial supply and enhanced units."),
+ ],
+ [
+  deck("Supreme High Command", "infantry infantry infantry officer recon recon armsdealer armsdealer rifle flamethrower drill armescort commander agitator easycompany easycompany junker fieldcommander fieldcommander bombadier", "Combined arms and elite ground formations."),
+  deck("Black Sky Command", "flak firefly infantry infantry recon recon pacifier fighter dive escort hawker hawker coms dogfighter twinster pathrazer tank carpet warblimp airchief", "Aircraft formations and tactical air power."),
+  deck("Iron Citadel", "infantry infantry presser presser recon jeep jeep truck truck mad light light hellcat hellcat flak outpost tank sherman rocket goliath", "Armored strongholds and combined anti-air defenses."),
+ ],
+];
 
 export const opNames=['Woodland Outpost','Muddy Crossroads','Supply Depot','River Bridge','Ruined Village','Rail Junction','Alpine Pass','Bunker Line','Enemy Airfield','High Command'];
 
@@ -51,4 +73,4 @@ export const opNames=['Woodland Outpost','Muddy Crossroads','Supply Depot','Rive
 export const coords=[[12,68],[20.8,63],[29.7,58],[37.7,49],[47,50],[56.5,45],[64,34],[72,29],[80.5,24],[91.5,18]];
 
 /** Campaign operation index -> map location index. */
-export const mapIndex = (i) => (i < 10 ? Math.floor(i / 2) : i - 5);
+export const mapIndex = (i) => (i < 12 ? Math.floor(i / 2) : i - 6);

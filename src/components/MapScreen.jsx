@@ -58,8 +58,8 @@ export default function MapScreen() {
           <div className="map-clouds" aria-hidden="true" />
           {coords.map(([x, y], id) => {
             // Locations 0–4 host two operations each; 5–9 host one.
-            const first = id < 5 ? id * 2 : id + 5;
-            const last = id < 5 ? first + 1 : first;
+            const first = id < 6 ? id * 2 : id + 6;
+            const last = id < 6 ? first + 1 : first;
             const done = S.battle > last;
             const ok = S.battle >= first && S.battle <= last;
             const earned = S.history.slice(first, last + 1).reduce((n, v) => n + v.stars, 0);

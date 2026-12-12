@@ -5,7 +5,7 @@
 // re-renders from the current state. Units carry a stable `u` id, used as React keys so
 // components can animate units as they enter, move and leave.
 import {
-  D, rows, modifiers, enemyBuilds, bosses, lateAdds,
+  D, rows, modifiers, enemyTiers,
   CAMPAIGN_LENGTH, STARTER_DECK, BASE_RECRUITS,
 } from './data.js';
 import { A, extraTerrain } from './assets.js';
@@ -38,7 +38,7 @@ export let mainMenu = true;
 /** Campaign map location the player picked for the next operation. */
 export let picked = null;
 /** Overlays that sit on top of any screen. */
-export const ui = { intel: false, settings: false };
+export const ui = { intel: false, settings: false, tutorial: false };
 
 let uid = 0;
 
@@ -80,39 +80,23 @@ function draw(s, n) {
 // ---------------------------------------------------------------- campaign
 
 function campaignStages() {
-  let last = null;
-  const out = [];
-  for (let tier = 0; tier < 5; tier++) {
-    const order = tier === 0 ? [...enemyBuilds] : shuffle(enemyBuilds);
-    if (order[0] === last) [order[0], order[1]] = [order[1], order[0]];
-    for (const b of tier === 4 ? order.slice(0, 2) : order) {
-      const ix = enemyBuilds.indexOf(b);
-      const extra = tier <= 2
-        ? b.up.slice(0, tier * 2).flat()
-        : [...b.up.flat(), ...lateAdds[ix].slice(0, (tier - 2) * 2)];
-      out.push({
-        n: b.n + ' ' + ['Base', 'Advanced', 'Elite', 'Veteran', 'Assault', 'High Command Guard'][tier],
-        d: [...b.base, ...extra],
-      });
-      last = b;
-    }
-  }
-  const boss = shuffle(bosses)[0];
-  const extra = boss.n === 'Iron Infantry'
-    ? ['commander', 'drill', 'armescort', 'rescue']
-    : boss.n === 'Sky Fortress'
-      ? ['escort', 'warblimp', 'coms', 'grumman']
-      : ['goliath', 'outpost', 'sweeper', 'rover'];
-  out.push({ n: boss.n, d: [...boss.d, ...extra] });
-  return out;
+  return [...enemyTiers.slice(0, 3).flatMap((tier) => shuffle(tier)), shuffle(enemyTiers[3])[0]];
 }
 
 export const stage = () => stages[Math.min(Math.max(S.battle - 1, 0), CAMPAIGN_LENGTH - 1)];
 
-export function start() {
+export function start(newCampaign = false) {
   mainMenu = true;
   picked = null;
-  stages = campaignStages();
+  const allStages = enemyTiers.flat();
+  const orderKey = 'triple-frontier-order-v2';
+  let saved;
+  try { saved = !newCampaign && JSON.parse(localStorage.getItem(orderKey)); } catch { /* storage unavailable */ }
+  const restored = Array.isArray(saved) && saved.length === CAMPAIGN_LENGTH ? saved.map((name) => allStages.find((v) => v.n === name)) : [];
+  const validOrder = restored.length === CAMPAIGN_LENGTH && restored.every((entry, i) =>
+    entry && enemyTiers[Math.min(3, Math.floor(i / 5))].includes(entry)) && new Set(saved).size === CAMPAIGN_LENGTH;
+  stages = validOrder ? restored : campaignStages();
+  try { localStorage.setItem(orderKey, JSON.stringify(stages.map((v) => v.n))); } catch { /* storage unavailable */ }
   stages.forEach((v, i) => (v.mapId = i));
   S = {
     decks: [[...STARTER_DECK], [...STARTER_DECK]],
@@ -220,55 +204,72 @@ export const total = (s, l) =>
 
 function plan() {
   let money = S.budget[1], q = [], pool = [...S.hand[1]];
-  while (true) {
-    let best = null, b = -Infinity;
-    for (const u of pool) {
-      const d = def(u);
-      for (let l = 0; l < 3; l++) {
-        const local = q.filter((x) => x.l === l);
-        const cost = unitCost(u, 1, l, local.map((x) => x.u));
-        if (cost > money) continue;
-        if (!legal(u, 1, l, local.map((x) => x.u))) continue;
-        const diff = total(1, l) + local.reduce((n, x) => n + def(x.u).p, 0) - total(0, l) -
-          (S.round % 2 ? S.q[0].filter((x) => x.l === l).length * 2 : 0);
-        let v = (d.p + terrainPower(d.t, l) + 1) / (d.c + 1) + Math.random() * 0.8 - Math.abs(diff + 2) * 0.09;
-        if (u.id === 'commander') v += 0.6 * (S.board[1][l].length + local.length);
-        if (u.id === 'truck') v += (7 - S.round) * 0.65;
-        if (u.id === 'jeep' && S.board[1][l].some((x) => def(x).t === 'G')) v += 0.6;
-        if (u.id === 'rocket') v += 1.2;
-        if (u.id === 'siege') v += (5 - S.board[0][l].length) * 0.18;
-        if (u.id === 'interceptor' && S.board[0][l].some((x) => def(x).t === 'F')) v += 1;
-        if (u.id === 'drop' && S.round < 7) v += 1.1;
-        if (u.id === 'flak') v += 0.6 * S.board[0][l].filter((x) => def(x).t === 'F').length;
-        if (u.id === 'squadron') v += 0.6 * S.board[1][l].filter((x) => def(x).t === 'F').length;
-        if (u.id === 'airtransport' && S.hand[1].some((x) => def(x).t === 'G' && def(x).c <= 2)) v += 1;
-        if (u.id === 'drill' && S.round < 7) v += 0.6;
-        if (u.id === 'recon') v += S.round < 4 ? 1 : 0;
-        if (u.id === 'scanner') v += 0.4;
-        if (u.id === 'hawker' || u.id === 'footman' || u.id === 'rover') v += 0.45;
-        if (u.id === 'gladiator') v += 0.6;
-        if (u.id === 'warblimp' && S.board[1][l].length + local.length === 0) v += 1.2;
-        if (u.id === 'hellcat') v += 0.3 * S.board[0][l].length;
-        if (u.id === 'goliath') v += 0.5 * S.board[1][l].filter((x) => def(x).t === 'A').length;
-        if (u.id === 'junker' && S.hand[1].some((x) => def(x).t === 'G' && def(x).c <= 2)) v += 1;
-        if (u.id === 'panzer' && S.board[0][l].some((x) => ['A', 'G'].includes(def(x).t) && def(x).c === def(u).c)) v += 1;
-        if (u.id === 'sherman' && S.board[0][l].some((x) => def(x).t === 'G' && power(x, 0, l) >= 3)) v += 1;
-        if (['sniper', 'mortar', 'fighter', 'carpet', 'dive'].includes(u.id)) v += S.board[0][l].length * 0.55;
-        if (v > b) {
-          b = v;
-          best = { u, l, cost };
-        }
+  // Only public board information is used: queued player cards remain hidden.
+  while (pool.length) {
+    let best = null, bestScore = -Infinity;
+    for (const u of pool) for (let l = 0; l < 3; l++) {
+      const local = q.filter((x) => x.l === l).map((x) => x.u);
+      const allies = S.board[1][l].concat(local), enemies = S.board[0][l];
+      const cost = unitCost(u, 1, l, local), d = def(u);
+      if (cost > money || !legal(u, 1, l, local)) continue;
+      const enemyPower = (v) => power(v, 0, l);
+      const targets = enemies.filter((v) => {
+        const t = def(v).t, p = enemyPower(v);
+        return (u.id === 'mortar' && t === 'G') || (u.id === 'sniper' && t === 'G' && p <= 2) ||
+          (u.id === 'airstriker' && t === 'G') || (u.id === 'sherman' && t === 'G' && p >= 3) ||
+          (u.id === 'fighter' && t === 'F' && def(v).c <= 3) || (u.id === 'turret' && t === 'F' && p <= 4) ||
+          (u.id === 'dive' && t === 'A') || (u.id === 'carpet' && t === 'G' && p <= 2) ||
+          (u.id === 'salvado' && t === 'F' && p < d.p);
+      });
+      const removers = ['mortar','sniper','airstriker','sherman','fighter','turret','dive','carpet','salvado'];
+      let gain = Math.max(0, d.p + (u.bonus || 0) + terrainPower(d.t, l));
+      if (u.id === 'saboteur') gain = 3;
+      if (u.id === 'escort') gain += 2 * allies.filter((v) => def(v).t === 'F').length;
+      if (u.id === 'commander') gain += 2 * allies.filter((v) => def(v).t === 'G').length;
+      if (u.id === 'goliath') gain += 2 * allies.filter((v) => def(v).t === 'A').length;
+      if (u.id === 'jeep' && allies.some((v) => def(v).t === 'G')) gain += 2;
+      if (u.id === 'mad') gain += 2 * allies.filter((v) => def(v).t === 'A').length;
+      if (u.id === 'harley' && local.some((v) => def(v).t === 'G')) gain += 2;
+      if (u.id === 'flak') gain += enemies.filter((v) => def(v).t === 'F')
+        .reduce((n, v) => n + Math.min(2, Math.max(0, enemyPower(v))), 0);
+      if (u.id === 'armescort') gain += allies.filter((v) => ['infantry', 'rifle'].includes(v.id)).length;
+      if (u.id === 'siege') gain += 5 - enemies.length;
+      if (u.id === 'rocket') gain += 4;
+      if (targets.length) gain += Math.max(...targets.map(enemyPower));
+      const diff = total(1,l) + local.reduce((n,v) => n + Math.max(0,def(v).p + (v.bonus || 0)),0) - total(0,l);
+      // The first few points that capture a front matter far more than excess power.
+      let score = Math.min(gain, Math.max(0, 1 - diff)) * 1.8 + Math.min(gain, 4) * 0.4;
+      if (diff > 4) score -= Math.min(diff - 4, 12) * 0.65;
+      if (diff < -gain - 10) score -= 3;
+      if (removers.includes(u.id)) score += targets.length ? 2 : -4;
+      if (u.id === 'truck') score += Math.max(0, 7 - S.round) * 1.2;
+      if (u.id === 'agitator') score += Math.max(0, 7 - S.round);
+      if (u.id === 'armsdealer') score += Math.min(5, pool.length - 1) * 0.8;
+      if (['recon','footman','veteran','rover','cruiser','bulldozer','supplyplane'].includes(u.id)) score += S.pile[1].length ? 1.5 : 0;
+      if (['sweeper','littleman','flamethrower','fracker'].includes(u.id)) score += Math.min(S.hand[0].length, 2) * 0.7;
+      if (u.id === 'chief') score += allies.reduce((n, v) => n - Math.max(1, def(v).p + (v.bonus || 0)) +
+        (v.id === 'searchparty' && S.round < 7 ? 5 : 0), 0);
+      if (u.id === 'hellcat') score += enemies.length;
+      if (u.id === 'junker' || u.id === 'pathrazer' || u.id === 'deployer') {
+        const open = Math.max(0, 4 - allies.length);
+        const eligible = pool.filter((v) => v !== u && (u.id === 'pathrazer'
+          ? def(v).t === 'F' && def(v).c <= 4
+          : def(v).t === 'G' && def(v).c <= (u.id === 'junker' ? 3 : 4)));
+        score += Math.min(open, eligible.length, u.id === 'junker' ? 2 : 1) * 1.5;
       }
+      if (u.id === 'outpost' && S.round >= 6) score -= 3;
+      if (u.id === 'airchief') score += (d.c - cost) * 0.5;
+      if (u.id === 'twinster' && allies.length < 4) score += 4;
+      if (['junker','deployer','pathrazer','twinster'].includes(u.id) && allies.length >= 4) score -= 4;
+      if (allies.length >= 4 && pool.some((v) => v.id === 'airchief') && u.id !== 'airchief' && S.round < 6) score -= 2;
+      score += Math.random() * 0.12 + cost * 0.08;
+      if (score > bestScore) { bestScore = score; best = { u, l, cost }; }
     }
-    if (!best) break;
-    q.push(best);
-    money -= best.cost;
-    pool = pool.filter((u) => u !== best.u);
+    if (!best || bestScore < -1) break;
+    q.push(best); money -= best.cost; pool = pool.filter((u) => u !== best.u);
   }
   return q;
 }
-
-// ---------------------------------------------------------------- player orders
 
 function deploy(l) {
   const u = S.hand[0].find((x) => x.u === S.selected);
@@ -373,7 +374,7 @@ function deploySurvivor(v, s) {
   else if (opts.length) put(opts.sort((a, b) => total(s, a) - total(1 - s, a) - total(s, b) + total(1 - s, b))[0]);
 }
 
-function discard(s, after) {
+function discard(s, after, targetLocation = null) {
   if (!S.hand[s].length) return;
   if (s === 0) {
     choose('Select a card to discard', [...S.hand[s]], (v) => {
@@ -381,7 +382,8 @@ function discard(s, after) {
       after?.(v);
     });
   } else {
-    const v = [...S.hand[s]].sort((a, b) => def(a).p - def(b).p)[0];
+    const discardValue = (v) => (v.id === 'shadow' ? -12 : 0) + (v.id === 'survivor' && S.board[s].some((lane) => lane.length < 5) ? -10 : 0) + def(v).p + def(v).c * 0.4 - (targetLocation === null ? 0 : S.board[1-s][targetLocation].some((enemy) => power(enemy, 1-s, targetLocation) === def(v).c) ? 8 : 0);
+    const v = [...S.hand[s]].sort((a, b) => discardValue(a) - discardValue(b))[0];
     discarded(s, v);
     after?.(v);
   }
@@ -556,7 +558,7 @@ function ability(u, s, l) {
     if (ar.length) target(u, s, l, ar.filter((v) => power(v, 1 - s, l) === Math.min(...ar.map((x) => power(x, 1 - s, l)))));
   }
   if (id === 'sherman') target(u, s, l, e.filter((v) => def(v).t === 'G' && power(v, 1 - s, l) >= 3));
-  if (id === 'panzer') discard(s, (c) => target(u, s, l, e.filter((v) => power(v, 1 - s, l) === def(c).c)));
+  if (id === 'panzer') discard(s, (c) => target(u, s, l, e.filter((v) => power(v, 1 - s, l) === def(c).c)), l);
   if (id === 'hellcat' && e.length) {
     e.forEach((v) => (v.bonus = (v.bonus || 0) - 1));
     log('Hellcat suppressed enemy units for -1 Power.');
@@ -947,14 +949,15 @@ export function ambienceScene() {
 
 export function intelSummary(v) {
   const boss = S.battle === CAMPAIGN_LENGTH - 1;
-  const type = /Aerial|Sky/.test(v.n) ? 'Aircraft' : /Armored|Steel/.test(v.n) ? 'Armored' : 'Ground';
+  const counts = ['G', 'F', 'A'].map((t) => v.d.filter((id) => D[id]?.t === t).length);
+  const type = ['Ground', 'Aircraft', 'Armored'][counts.indexOf(Math.max(...counts))];
   const strategy = {
     Ground: 'Infantry formations, officer bonuses and ground-unit removal.',
     Aircraft: 'Air superiority, aircraft synergies and aerial reinforcement.',
     Armored: 'Heavy vehicles, supply support and concentrated power.',
   }[type];
-  const rating = boss ? 5 : Math.min(4, 1 + Math.floor(S.battle / 3));
-  return { boss, type, strategy, rating, count: v.d.filter((id) => D[id]).length };
+  const rating = boss ? 4 : 1 + Math.floor(S.battle / 5);
+  return { boss, type, strategy: v.strategy || strategy, rating, count: v.d.filter((id) => D[id]).length };
 }
 
 // ---------------------------------------------------------------- input
@@ -1016,7 +1019,7 @@ export function imm(name, key) {
       playPing();
       mainMenu = false;
       break;
-    case 'new': start(); break;
+    case 'new': start(true); break;
     case 'menu': mainMenu = true; break;
     case 'pick': {
       const id = Number(key);
