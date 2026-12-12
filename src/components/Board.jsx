@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CAMPAIGN_LENGTH, D, opNames, mapIndex } from '../data.js';
-import { S, names, tactical, terrainArt, def, total, legal, act, imm, picked } from '../engine.js';
+import { S, names, tactical, terrainArt, total, legal, unitCost, queuedAt, act, imm, picked } from '../engine.js';
 import { radioCue, soundCue } from '../audio.js';
 import { reducedMotion, shake } from '../fx.js';
 import { speedFactor } from '../prefs.js';
@@ -54,8 +54,8 @@ function Front({ l, phase, sel, remain, review, focus, tally }) {
   }, [control]);
 
   const result = realP > realE ? 'secured' : realP < realE ? 'lost' : 'contested';
-  const ok = !!sel && def(sel).c <= remain && phase === 'deploy' &&
-    legal(sel, 0, l, S.q[0].filter((x) => x.l === l).map((x) => x.u));
+  const cost = sel && phase === 'deploy' ? unitCost(sel, 0, l, queuedAt(l)) : Infinity;
+  const ok = cost <= remain && legal(sel, 0, l, queuedAt(l));
   // Clicking anywhere on a highlighted zone (except a unit) places the selected unit.
   const onZoneClick = (ev) => {
     if (ok && !ev.target.closest('.slot:not(.empty), button')) act('deploy', l);
@@ -91,7 +91,7 @@ function Front({ l, phase, sel, remain, review, focus, tally }) {
           disabled={!ok}
           style={review ? { display: 'none' } : undefined}
         >
-          {ok ? 'PLACE UNIT HERE' : 'SELECT A UNIT'}
+          {ok ? `PLACE UNIT HERE · ${cost} SUPPLY` : 'SELECT A UNIT'}
         </button>
       </div>
     </section>

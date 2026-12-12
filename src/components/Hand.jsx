@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import { audioState } from '../audio.js';
 import { D } from '../data.js';
-import { S, def, act, imm, selectCard, previewCard } from '../engine.js';
+import { S, unitCost, queuedAt, act, imm, selectCard, previewCard } from '../engine.js';
 import { drag, dropRects, handRects, reducedMotion } from '../fx.js';
 import { MusicButton } from './Buttons.jsx';
 import { CardImage } from './Card.jsx';
@@ -174,7 +174,7 @@ export default function Hand({ phase, sel, remain }) {
               u={u}
               delay={delays.get(u.u)}
               selected={S.selected === u.u}
-              poor={def(u).c > remain}
+              poor={[0, 1, 2].every((l) => unitCost(u, 0, l, queuedAt(l)) > remain)}
               canDrag={phase === 'deploy'}
             />
           ))

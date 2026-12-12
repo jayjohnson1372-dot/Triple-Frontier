@@ -139,6 +139,7 @@ function battle() {
   S.board = [[[], [], []], [[], [], []]];
   S.destroyed = [[], []];
   S.delayed = [];
+  S.unused = [0, 0]; // supply left unspent this battle, per side (Raptor-27)
   S.pile = S.decks.map((x) => shuffle(x).map(mk));
   S.hand = [[], []];
   draw(0, 5);
@@ -155,6 +156,7 @@ function begin() {
   S.selected = null;
   S.phase = 'deploy';
   S.pending = null;
+  S.endEffectsDone = false;
   S.known = [];
   S.scouted = [];
   S.flips = new Map();
@@ -172,6 +174,17 @@ function begin() {
 }
 
 // ---------------------------------------------------------------- power
+
+/** Supply cost of unit u at location l for side s, given units already queued there. */
+export function unitCost(u, s, l, queued = []) {
+  const discount = u.id === 'airchief'
+    ? 2 * S.board[s][l].concat(queued).filter((v) => v !== u && def(v).t === 'F').length
+    : 0;
+  return Math.max(0, def(u).c - discount);
+}
+
+/** Units the player has queued at location l this round. */
+export const queuedAt = (l) => S.q[0].filter((x) => x.l === l).map((x) => x.u);
 
 export function power(u, s, l) {
   const a = S.board[s][l], e = S.board[1 - s][l], d = def(u);
@@ -191,6 +204,9 @@ export function power(u, s, l) {
   if (u.id === 'huntsman') p += e.filter((v) => def(v).t === 'A').length;
   if (['infantry', 'rifle'].includes(u.id)) p += a.filter((v) => v.id === 'armescort').length;
   if (d.t === 'G') p -= a.concat(e).filter((v) => v !== u && v.id === 'gas').length;
+  if (u.id === 'squadleader') p -= S.hand[s].length;
+  if (u.id === 'valor' && a.length === 1) p += 3;
+  if (u.id === 'raptor') p += S.unused[s];
   p += terrainPower(d.t, l);
   if (d.t === 'F' && e.some((v) => v.id === 'flak')) p = Math.max(0, p - 2 * e.filter((v) => v.id === 'flak').length);
   return p;
@@ -208,9 +224,10 @@ function plan() {
     let best = null, b = -Infinity;
     for (const u of pool) {
       const d = def(u);
-      if (d.c > money) continue;
       for (let l = 0; l < 3; l++) {
         const local = q.filter((x) => x.l === l);
+        const cost = unitCost(u, 1, l, local.map((x) => x.u));
+        if (cost > money) continue;
         if (!legal(u, 1, l, local.map((x) => x.u))) continue;
         const diff = total(1, l) + local.reduce((n, x) => n + def(x.u).p, 0) - total(0, l) -
           (S.round % 2 ? S.q[0].filter((x) => x.l === l).length * 2 : 0);
@@ -239,13 +256,13 @@ function plan() {
         if (['sniper', 'mortar', 'fighter', 'carpet', 'dive'].includes(u.id)) v += S.board[0][l].length * 0.55;
         if (v > b) {
           b = v;
-          best = { u, l };
+          best = { u, l, cost };
         }
       }
     }
     if (!best) break;
     q.push(best);
-    money -= def(best.u).c;
+    money -= best.cost;
     pool = pool.filter((u) => u !== best.u);
   }
   return q;
@@ -255,12 +272,13 @@ function plan() {
 
 function deploy(l) {
   const u = S.hand[0].find((x) => x.u === S.selected);
-  if (S.phase !== 'deploy' || !u || def(u).c > S.budget[0] - S.spent ||
-    !legal(u, 0, l, S.q[0].filter((x) => x.l === l).map((x) => x.u))) return;
+  if (S.phase !== 'deploy' || !u) return;
+  const cost = unitCost(u, 0, l, queuedAt(l));
+  if (cost > S.budget[0] - S.spent || !legal(u, 0, l, queuedAt(l))) return;
   u.ready = false;
-  S.q[0].push({ u, l });
+  S.q[0].push({ u, l, cost });
   S.hand[0] = S.hand[0].filter((x) => x !== u);
-  S.spent += def(u).c;
+  S.spent += cost;
   S.selected = null;
   soundCue('deploy');
   render();
@@ -270,7 +288,7 @@ function undo() {
   const x = S.q[0].pop();
   if (!x) return;
   S.hand[0].push(x.u);
-  S.spent -= def(x.u).c;
+  S.spent -= x.cost;
   render();
 }
 
@@ -284,26 +302,33 @@ export function legal(u, s, l, queued = []) {
 
 // ---------------------------------------------------------------- effects
 
+/** Destroy u. Returns true if it went to the discard (not shielded or evacuated). */
 function kill(u, s, l, source, self = false) {
   const a = S.board[s][l];
-  if (!a.includes(u)) return;
-  if (!self && u.id === 'support' && ['G', 'A'].includes(def(source).t)) return;
+  if (!a.includes(u)) return false;
+  if (!self && u.id === 'support' && ['G', 'A'].includes(def(source).t)) return false;
   a.splice(a.indexOf(u), 1);
   if (def(u).t === 'G' && a.some((v) => v.id === 'medic' && v.ready)) {
     S.hand[s].push(u);
     log(def(u).n + ' evacuated by Field Medic.');
-  } else {
-    S.destroyed[s].push(u);
-    log(def(u).n + ' destroyed.');
-    for (const k of [0, 1]) {
-      for (const v of S.board[k][l]) {
-        if (v.id === 'planner' && def(u).t === 'G') {
-          draw(k, 1);
-          log('Battle Planner drew a card.');
-        }
+    return false;
+  }
+  S.destroyed[s].push(u);
+  log(def(u).n + ' destroyed.');
+  if (u.id === 'searchparty') {
+    draw(s, 1);
+    S.extra[s] += 3;
+    log('Search Party: +3 Supply next turn.');
+  }
+  for (const k of [0, 1]) {
+    for (const v of S.board[k][l]) {
+      if (v.id === 'planner' && def(u).t === 'G') {
+        draw(k, 1);
+        log('Battle Planner drew a card.');
       }
     }
   }
+  return true;
 }
 
 function move(u, s, l, to) {
@@ -330,6 +355,22 @@ function discarded(s, v) {
   S.destroyed[s].push(v);
   log(def(v).n + ' discarded.');
   for (const x of S.board[1 - s].flat()) if (x.id === 'scrapper' && x.ready) draw(1 - s, 1);
+  // Discard triggers wait in the reveal queue, so they never interrupt a choice in progress.
+  if (v.id === 'shadow') S.res.unshift({ u: v, s, job: () => discard(1 - s, () => discard(1 - s)) });
+  if (v.id === 'survivor') S.res.unshift({ u: v, s, job: () => deploySurvivor(v, s) });
+}
+
+function deploySurvivor(v, s) {
+  const opts = [0, 1, 2].filter((l) => legal(v, s, l));
+  const put = (l) => {
+    if (!S.destroyed[s].includes(v) || !legal(v, s, l)) return;
+    S.destroyed[s] = S.destroyed[s].filter((x) => x !== v);
+    S.board[s][l].push(v);
+    v.ready = true;
+    log('Lone Survivor deployed from discard.');
+  };
+  if (s === 0) choose('Deploy Lone Survivor', opts, put);
+  else if (opts.length) put(opts.sort((a, b) => total(s, a) - total(1 - s, a) - total(s, b) + total(1 - s, b))[0]);
 }
 
 function discard(s, after) {
@@ -545,6 +586,57 @@ function ability(u, s, l) {
   if (id === 'mine') target(u, s, l, e.filter((v) => def(v).t === 'A' && S.played[1 - s].some((x) => x.u === v && x.l === l)));
   if (id === 'airtransport' && a.length < 5) summonFromHand(s, l, 1, (v) => def(v).t === 'G' && def(v).c <= 2, 'Transport Plane');
   if (id === 'junker' && a.length < 5) summonFromHand(s, l, 2, (v) => def(v).t === 'G' && def(v).c <= 3, 'Junker');
+  if (id === 'fieldcommander') {
+    for (const v of [...a].reverse()) {
+      if (v !== u && v.ready && v.id !== 'fieldcommander' && def(v).t === 'G' && def(v).a.startsWith('When revealed')) {
+        S.res.unshift({ u: v, s, l, repeat: true });
+      }
+    }
+  }
+  if (id === 'chief') for (const v of [...a]) if (v !== u && kill(v, s, l, u, true)) S.extra[s]++;
+  if (id === 'armsdealer') for (const v of S.hand[s]) v.bonus = (v.bonus || 0) + 1;
+  if (id === 'airstriker') target(u, s, l, e.filter((v) => def(v).t === 'G'));
+  if (id === 'littleman') discard(1 - s);
+  if (id === 'twinster' && a.length < 5) {
+    a.push({ ...mk(id), bonus: u.bonus || 0, ready: true });
+    log('Twin-sters deployed a copy.');
+  }
+  if (id === 'pathrazer') summonFromHand(s, l, 1, (v) => def(v).t === 'F' && def(v).c <= 4, 'Path-Razer');
+  if (id === 'dogfighter') {
+    const opts = e.filter((v) => def(v).t === 'F' && def(v).c <= 2);
+    const hit = (v) => {
+      if (kill(v, 1 - s, l, u)) kill(u, s, l, u, true);
+    };
+    if (s === 0) choose('Select enemy Aircraft', opts, hit);
+    else if (opts.length) hit(opts.sort((x, y) => power(y, 1 - s, l) - power(x, 1 - s, l))[0]);
+  }
+  if (id === 'salvado' && a.length < 5) {
+    const opts = e.filter((v) => def(v).t === 'F' && power(v, 1 - s, l) < power(u, s, l));
+    const steal = (v) => {
+      if (a.length >= 5 || !e.includes(v)) return;
+      e.splice(e.indexOf(v), 1);
+      a.push(v);
+      v.ready = true;
+      log(def(v).n + ' captured by Salvado.');
+    };
+    if (s === 0) choose('Select Aircraft to capture', opts, steal);
+    else if (opts.length) steal(opts.sort((x, y) => power(y, 1 - s, l) - power(x, 1 - s, l))[0]);
+  }
+  if (id === 'presser' && !S.played[1 - s].some((x) => x.l === l)) u.bonus = (u.bonus || 0) + 2;
+}
+
+/** Queue "at the end of each turn" abilities, once per round after every reveal resolves. */
+function queueEndEffects() {
+  S.endEffectsDone = true;
+  const units = [0, 1].flatMap((s) => S.board[s].flat().map((u) => ({ u, s })));
+  for (const { u, s } of units.filter((x) => x.u.id === 'agitator')) {
+    S.res.push({ u, s, job: () => {
+      const l = S.board[s].findIndex((a) => a.includes(u));
+      u.bonus = (u.bonus || 0) + power(u, s, l);
+      log('Agitator doubled its Power.');
+    } });
+  }
+  for (const { u, s } of units.filter((x) => x.u.id === 'basterds')) S.res.push({ u, s, job: () => discard(s) });
 }
 
 // ---------------------------------------------------------------- round flow
@@ -552,6 +644,7 @@ function ability(u, s, l) {
 function reveal() {
   soundCue('reveal');
   if (!S.enemyCommitted) S.q[1] = plan();
+  for (const s of [0, 1]) S.unused[s] += Math.max(0, S.budget[s] - S.q[s].reduce((n, x) => n + x.cost, 0));
   // Note which enemy cards were face down. They stay face down until their turn to resolve
   // (`pending`). `shown` means the card back was already on the board during deployment
   // (the enemy committed first); otherwise it is dealt in face down at the reveal.
@@ -605,6 +698,7 @@ const instant = () => S.fast || reducedMotion();
  */
 function resolveStep() {
   const next = S.res[0];
+  if (next.job) return jobStep(S.res.shift());
   const flip = next.s === 1 && !next.repeat && !next.repel && S.flips?.get(next.u.u);
   if (flip?.pending && S.board[1].some((a) => a.includes(next.u))) {
     flip.pending = false;
@@ -653,6 +747,17 @@ function resolveStep() {
   return acts ? STEP_MS.ability : STEP_MS.plain;
 }
 
+/** Resolve a discard or end-of-turn trigger: an action of u's that isn't its reveal. */
+function jobStep({ u, s, job }) {
+  const seq = S.logSeq || 0;
+  job();
+  const lines = S.logs.slice(0, (S.logSeq || 0) - seq);
+  if (!lines.length && !S.pending) return 0;
+  S.active = { id: ++S.step, u: u.u, s, l: S.board[s].findIndex((a) => a.includes(u)), stage: 'trigger', lines };
+  soundCue('deploy');
+  return STEP_MS.ability;
+}
+
 /** Work through the reveal queue, pausing between steps, until done or a choice is needed. */
 function resolve() {
   clearTimeout(stepTimer);
@@ -665,11 +770,22 @@ function resolve() {
       return;
     }
   }
+  if (!S.pending && !S.endEffectsDone) {
+    queueEndEffects();
+    if (S.res.length) {
+      resolve();
+      return;
+    }
+  }
   if (!S.pending) {
     S.active = null;
     while (S.hand[1].length > 7) {
       const v = [...S.hand[1]].sort((a, b) => def(a).p - def(b).p)[0];
       discarded(1, v);
+    }
+    if (S.res.length) {
+      resolve();
+      return;
     }
     if (S.hand[0].length > 7) {
       choose('Hand limit: discard down to seven cards (' + S.hand[0].length + '/7)', [...S.hand[0]], (v) => discarded(0, v));
