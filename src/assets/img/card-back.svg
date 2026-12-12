@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 574" width="410" height="574">
+  <!-- Card back for Triple Frontier. Matches the 410x574 card art: rounded olive frame,
+       brass trim, corner rivets and the winged-star insignia. -->
+  <defs>
+    <linearGradient id="frame" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b7a3e"/>
+      <stop offset=".5" stop-color="#4f5c2c"/>
+      <stop offset="1" stop-color="#3a4522"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1dca4"/>
+      <stop offset=".45" stop-color="#c9a865"/>
+      <stop offset="1" stop-color="#8e6f3a"/>
+    </linearGradient>
+    <radialGradient id="field" cx=".5" cy=".45" r=".75">
+      <stop offset="0" stop-color="#4c5a2b"/>
+      <stop offset=".7" stop-color="#323d1c"/>
+      <stop offset="1" stop-color="#232b14"/>
+    </radialGradient>
+    <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="14" height="14" fill="none"/>
+      <rect width="7" height="14" fill="#000" opacity=".12"/>
+    </pattern>
+    <filter id="grit" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 .1  0 0 0 0 .09  0 0 0 0 .05  0 0 0 -1.6 1.05" result="speck"/>
+      <feComposite in="speck" in2="SourceGraphic" operator="in" result="s"/>
+      <feBlend in="SourceGraphic" in2="s" mode="multiply"/>
+    </filter>
+    <clipPath id="card"><rect x="4" y="4" width="402" height="566" rx="24"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#card)" filter="url(#grit)">
+    <!-- Outer frame -->
+    <rect x="4" y="4" width="402" height="566" rx="24" fill="url(#frame)"/>
+    <!-- Inner field with diagonal hatching -->
+    <rect x="30" y="30" width="350" height="514" rx="12" fill="url(#field)"/>
+    <rect x="30" y="30" width="350" height="514" rx="12" fill="url(#hatch)"/>
+    <!-- Brass trim lines -->
+    <rect x="30" y="30" width="350" height="514" rx="12" fill="none" stroke="url(#brass)" stroke-width="5"/>
+    <rect x="44" y="44" width="322" height="486" rx="8" fill="none" stroke="#c9a865" stroke-opacity=".55" stroke-width="2"/>
+
+    <!-- Chevrons top and bottom -->
+    <g fill="#c9a865" opacity=".75">
+      <path d="M165 70 L205 92 L245 70 L245 80 L205 102 L165 80 Z"/>
+      <path d="M165 88 L205 110 L245 88 L245 98 L205 120 L165 98 Z" opacity=".7"/>
+      <path d="M165 504 L205 482 L245 504 L245 494 L205 472 L165 494 Z"/>
+      <path d="M165 486 L205 464 L245 486 L245 476 L205 454 L165 476 Z" opacity=".7"/>
+    </g>
+
+    <!-- Central insignia: wings, ring and star -->
+    <g transform="translate(205 280)">
+      <g fill="url(#brass)" stroke="#5b4622" stroke-width="2">
+        <path d="M-58 -6 L-160 -30 L-150 -16 L-170 -14 L-152 0 L-168 6 L-146 14 L-156 22 L-58 14 Z"/>
+        <path d="M58 -6 L160 -30 L150 -16 L170 -14 L152 0 L168 6 L146 14 L156 22 L58 14 Z"/>
+      </g>
+      <g stroke="#2b3317" stroke-width="2" opacity=".5">
+        <path d="M-70 -2 L-150 -20 M-70 6 L-155 4 M-70 12 L-145 18"/>
+        <path d="M70 -2 L150 -20 M70 6 L155 4 M70 12 L145 18"/>
+      </g>
+      <circle r="66" fill="#2b3317" stroke="url(#brass)" stroke-width="8"/>
+      <circle r="52" fill="none" stroke="#c9a865" stroke-opacity=".6" stroke-width="2"/>
+      <path fill="url(#brass)" stroke="#5b4622" stroke-width="2"
+            d="M0 -44 L10.6 -14.6 L41.8 -13.6 L17.2 5.6 L25.9 35.6 L0 18 L-25.9 35.6 L-17.2 5.6 L-41.8 -13.6 L-10.6 -14.6 Z"/>
+    </g>
+
+    <!-- Name plate -->
+    <g transform="translate(205 395)">
+      <path d="M-128 -22 H128 L140 0 L128 22 H-128 L-140 0 Z" fill="url(#brass)" stroke="#5b4622" stroke-width="2"/>
+      <text y="9" text-anchor="middle" fill="#2b2a1b"
+            font-family="Impact, 'Arial Narrow Bold', 'Arial Black', sans-serif" font-size="27" letter-spacing="3">TRIPLE FRONTIER</text>
+    </g>
+    <text x="205" y="180" text-anchor="middle" fill="#c9a865" opacity=".8"
+          font-family="'Courier New', monospace" font-weight="bold" font-size="15" letter-spacing="5">ALLIED · FIELD COMMAND</text>
+
+    <!-- Corner rivets -->
+    <g fill="url(#brass)" stroke="#4a3a1c" stroke-width="1.5">
+      <circle cx="17" cy="17" r="6"/><circle cx="393" cy="17" r="6"/>
+      <circle cx="17" cy="557" r="6"/><circle cx="393" cy="557" r="6"/>
+      <circle cx="17" cy="287" r="5"/><circle cx="393" cy="287" r="5"/>
+    </g>
+  </g>
+  <!-- Dark outer edge like the printed cards -->
+  <rect x="4" y="4" width="402" height="566" rx="24" fill="none" stroke="#1d2410" stroke-width="5"/>
+</svg>
