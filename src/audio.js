@@ -1,14 +1,16 @@
 // Music, ambience loops and synthesized sound effects.
-import { musicUrl, battleAmbienceUrl, depotAmbienceUrl, pingUrl } from './assets.js';
+import { musicUrl, battleAmbienceUrl, depotAmbienceUrl, pingUrl, mapRadioUrl, mapRainUrl } from './assets.js';
 
 const STORAGE_KEY = 'tf-audio-v2';
 
-export const defaults = { music: 0.42, battle: 0.25, depot: 0.3, hq: 0.35, ping: 0.25, effects: 1 };
+export const defaults = { music: 0.42, battle: 0.25, depot: 0.3, hq: 0.35, rain: 0.12, radio: 0.08, ping: 0.25, effects: 1 };
 export const volumeLabels = {
   music: 'Original soundtrack',
   battle: 'Battlefield ambience',
   depot: 'Supply depot ambience',
   hq: 'HQ wind & radio (menus)',
+  rain: 'Map and tent rain',
+  radio: 'Map and tent radio',
   ping: 'Campaign start ping',
   effects: 'Other sound effects',
 };
@@ -33,7 +35,7 @@ export const audioState = { fx: true, music: true, unlocked: false };
 
 let bgm = null;
 let fxctx = null;
-const ambience = { battle: new Audio(battleAmbienceUrl), depot: new Audio(depotAmbienceUrl) };
+const ambience = { battle: new Audio(battleAmbienceUrl), depot: new Audio(depotAmbienceUrl), rain: new Audio(mapRainUrl), radio: new Audio(mapRadioUrl) };
 const ping = new Audio(pingUrl);
 ping.volume = volumes.ping;
 for (const a of Object.values(ambience)) {
@@ -178,18 +180,15 @@ function fadeAudio(a, targetVolume, onDone) {
   fadeTimers.set(a, timer);
 }
 
-/** Cross to the given ambience loop ('battle', 'depot' or '' for silence). */
+/** Crossfade between screen atmospheres; map uses two independently adjustable loops. */
 export function setAmbience(scene) {
   if (scene === desiredAmbience) return;
   desiredAmbience = scene;
   setHqAmbience(scene === 'hq');
   for (const [key, a] of Object.entries(ambience)) {
-    if (key !== scene) {
-      clearInterval(fadeTimers.get(a));
-      fadeTimers.delete(a);
-      a.pause();
-      a.volume = 0;
-    } else fadeAudio(a, volumes[key]);
+    const active = key === scene || (scene === 'map' && (key === 'rain' || key === 'radio'));
+    if (active) fadeAudio(a, volumes[key]);
+    else if (!a.paused) fadeAudio(a, 0);
   }
 }
 
@@ -207,6 +206,10 @@ function applyVolumes() {
   if (bgm && !bgm.paused && inBattle) fadeAudio(bgm, volumes.music);
   ping.volume = volumes.ping;
   if (ambience[desiredAmbience]) fadeAudio(ambience[desiredAmbience], volumes[desiredAmbience]);
+  if (desiredAmbience === 'map') {
+    fadeAudio(ambience.rain, volumes.rain);
+    fadeAudio(ambience.radio, volumes.radio);
+  }
   if (hq) hq.out.gain.setTargetAtTime(desiredAmbience === 'hq' ? volumes.hq * 0.5 : 0, hq.ctx.currentTime, 0.3);
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(volumes));

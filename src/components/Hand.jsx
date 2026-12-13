@@ -1,10 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
 import { motion } from 'motion/react';
-import { audioState } from '../audio.js';
 import { D } from '../data.js';
-import { S, unitCost, queuedAt, act, imm, selectCard, previewCard } from '../engine.js';
+import { S, unitCost, queuedAt, act, selectCard, previewCard } from '../engine.js';
 import { drag, dropRects, handRects, reducedMotion } from '../fx.js';
-import { MusicButton } from './Buttons.jsx';
 import { CardImage } from './Card.jsx';
 
 const DRAG_THRESHOLD = 6;
@@ -155,11 +153,6 @@ export default function Hand({ phase, sel, remain }) {
 
   return (
     <div className="lower wb-bottom">
-      <div className="wb-handbar">
-        <button className="btn" onClick={() => act('deck')}>Roster {S.decks[0].length}</button>
-        <MusicButton />
-        <button className="btn" onClick={() => imm('fx')}>FX {audioState.fx ? 'ON' : 'OFF'}</button>
-      </div>
       <div className={`hand wb-hand ${phase === 'deploy' ? 'can-drag' : ''}`} style={{ '--hc': Math.max(1, hand.length) }}>
         {hand.length
           ? hand.map((u) => (

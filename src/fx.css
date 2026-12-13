@@ -831,3 +831,24 @@
 @keyframes report-ledger-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.report-scene{display:block}.report-spread{display:flex;flex-direction:column;gap:12px}.report-front-page{width:min(100%,420px)}.report-ledger{max-width:420px}.report-print small{font-size:8px}.report-publisher{font-size:clamp(19px,5vw,30px)}.report-headline{font-size:clamp(19px,5vw,31px)}}
 @media(prefers-reduced-motion:reduce){.report-front-page,.report-ledger,.report-awards.visible{animation:none}}
+.depot .crate{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+.depot .crate-card{background:transparent!important;border:0!important;box-shadow:none!important}
+.original-card,.card .original-card,.slot .original-card{clip-path:inset(1.5% 1.5% round 8% / 6%)!important;border-radius:8% / 6%!important}
+/* Crop the flat brown canvas around the actual rounded card frame. */
+.original-card,.card .original-card,.slot .original-card{clip-path:inset(1% 1% round 13% / 9.3%)!important;border-radius:13% / 9.3%!important}
+/* Approach the map from inside the field tent. */
+.tent-intro{position:fixed;inset:0;overflow:hidden;background:#12130f;z-index:3}
+.tent-scene{position:absolute;inset:0;background-size:cover;background-position:center;transform-origin:50% 62%;animation:tent-approach 6s ease-in-out both}
+.tent-fade{position:absolute;inset:0;background:#0b0c09;pointer-events:none;animation:tent-darken 6s linear both}
+.tent-skip{position:absolute;right:20px;bottom:20px;z-index:2}
+@keyframes tent-approach{0%{transform:scale(1)}100%{transform:scale(1.48) translateY(-2%)}}
+@keyframes tent-darken{0%{opacity:0}85%{opacity:0}100%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.tent-scene,.tent-fade{animation:none}.tent-fade{opacity:0}}
+.report-ledger small{font:900 clamp(14px,1.2vw,18px) Impact,'Arial Black',sans-serif;letter-spacing:1px}
+.report-ledger h2{font:900 clamp(24px,2.6vw,38px)/1.05 Impact,'Arial Black',sans-serif}
+.report-fronts>div{font:900 clamp(16px,1.4vw,20px)/1.2 'Arial Narrow',Impact,sans-serif;padding:8px 2px}
+.report-fronts b{font:900 clamp(21px,2vw,27px) Impact,sans-serif}.report-fronts small{font-size:13px}
+.report-awards{font:900 clamp(16px,1.4vw,20px) Impact,sans-serif}.report-ledger .btn{font-size:clamp(14px,1.2vw,18px)}
+.report-scene{background:linear-gradient(#16181066,#17150f88),url('./assets/img/campaign/report-battlefield.png') center/cover no-repeat}
+/* Trim the pale rectangular edge of newspaper scans. */
+.report-front-image{clip-path:inset(1% 1% 1% 1%)}

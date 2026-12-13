@@ -1,0 +1,33 @@
+/* Compact field report: one illustrated sheet, with the details printed directly on it. */
+.dialog.dossier.enemy-dossier{
+  width:min(650px,92vw)!important;
+  max-height:88dvh!important;
+  padding:22px 28px 24px!important;
+  text-align:left!important;
+  border:12px solid transparent!important;
+  border-image:url('../assets/img/campaign/weathered-paper.png') 115 fill / 12px / 0 stretch!important;
+  background:transparent!important;
+  outline:0!important;
+  box-shadow:0 10px 40px #000a!important;
+  transform:none!important;
+}
+.enemy-dossier .intel-title{margin:0 0 15px;padding:0 0 9px;border-bottom:3px double #61432c;color:#392719;font:900 clamp(22px,2.5vw,32px)/1 Impact,'Arial Black',sans-serif;letter-spacing:1px;text-align:center}
+.enemy-dossier .dossier-brief{display:grid;grid-template-columns:minmax(130px,40%) 1fr;gap:20px;align-items:center}
+.enemy-dossier .intel-photo{padding:0;background:transparent;box-shadow:none;transform:none}
+.enemy-dossier .intel-photo .enemy-portrait{margin:0;box-shadow:2px 3px #4b2d2266}
+.enemy-dossier .intel-photo small{display:block;margin-top:5px;font-size:9px;letter-spacing:.6px;text-align:center;color:#673222}
+.enemy-dossier .dossier-copy h2{font-size:clamp(22px,2.8vw,34px);line-height:1.05;margin:0 0 10px;color:#542b20}
+.enemy-dossier .intel-meta{margin:0 0 10px;font:700 14px/1.4 Georgia,serif;color:#38271a}
+.enemy-dossier .force-counts{gap:10px;justify-content:flex-start}
+.enemy-dossier .force-counts span{padding:4px 2px;border:0;border-bottom:2px solid #775136;font-size:10px}
+.enemy-dossier .force-counts b{font-size:17px}
+.enemy-dossier .intel-training-note{margin:12px 0 0;padding:0!important;border:0!important;border-image:none!important;background:none!important;box-shadow:none!important;font:14px/1.3 Georgia,serif;color:#472a1c!important}
+.enemy-dossier .dossier-actions{margin-top:17px;gap:8px}
+.enemy-dossier .dossier-actions .btn{font-size:14px;padding:9px 12px}
+.enemy-dossier .dossier-deck{margin-top:15px}
+@media(max-width:600px){.dialog.dossier.enemy-dossier{padding:16px!important}.enemy-dossier .dossier-brief{grid-template-columns:minmax(100px,40%) 1fr;gap:12px}.enemy-dossier .dossier-actions{justify-content:center}.enemy-dossier .dossier-actions .btn{font-size:12px}}
+.enemy-dossier .intel-title{font-size:clamp(28px,3.1vw,40px)}
+.enemy-dossier .dossier-copy h2{font:900 clamp(28px,3.4vw,43px)/1.05 Impact,'Arial Black',sans-serif}
+.enemy-dossier .intel-meta,.enemy-dossier .force-counts span{font:900 clamp(15px,1.5vw,19px)/1.2 'Arial Narrow',Impact,sans-serif}
+.enemy-dossier .force-counts b{font-size:24px}
+.enemy-dossier .dossier-actions .btn{font-size:clamp(16px,1.4vw,20px)}

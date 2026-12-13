@@ -2,7 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { MotionConfig } from 'motion/react';
 import { audioState, setAmbience, setMusicScene } from './audio.js';
 import {
-  subscribe, getVersion, start, currentView, ambienceScene, ui, setOverlay, S,
+  subscribe, getVersion, start, currentView, ambienceScene, ui, setOverlay, S, stages,
 } from './engine.js';
 import Board from './components/Board.jsx';
 import Briefing from './components/Briefing.jsx';

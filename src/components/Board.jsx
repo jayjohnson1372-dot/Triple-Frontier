@@ -1,3 +1,4 @@
+import Star from './Star.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CAMPAIGN_LENGTH, D, opNames, mapIndex } from '../data.js';
 import { S, names, tactical, terrainArt, total, legal, unitCost, queuedAt, act, imm, picked, ui, setOverlay } from '../engine.js';
@@ -6,7 +7,9 @@ import { reducedMotion, shake } from '../fx.js';
 import { speedFactor } from '../prefs.js';
 import { SettingsButton } from './Buttons.jsx';
 import GameModal from './GameModal.jsx';
-import { CardBack } from './Card.jsx';
+import { CardBack, CardImage } from './Card.jsx';
+import supplyCrate from '../assets/img/campaign/supply-crate.png';
+import './BattleLayout.css';
 import Hand from './Hand.jsx';
 import Slots from './Slots.jsx';
 import Ticker from './Ticker.jsx';
@@ -113,9 +116,9 @@ function ReviewSummary({ tallying, onSkip }) {
     <div className="lower wb-bottom review-lower">
       <div className="review-summary result-in">
         <h2>
-          {S.winner === 0 ? 'VICTORY' : S.winner === 1 ? 'DEFEAT' : 'STALEMATE'} · ★ +{S.earnedStars}
+          {S.winner === 0 ? 'VICTORY' : S.winner === 1 ? 'DEFEAT' : 'STALEMATE'} · <Star /> +{S.earnedStars}
         </h2>
-        <p>Final positions are recorded. Inspect any unit before proceeding.</p>
+
         <button className="btn primary" onClick={() => imm('report')}>Read after-action dispatch ▸</button>
       </div>
     </div>
@@ -183,6 +186,21 @@ function RoundBanner() {
   );
 }
 
+/** Deck and discard flank each hand in matching positions. */
+function Pile({ side, discard = false }) {
+  const pile = discard ? S.destroyed[side] : S.pile[side];
+  const top = discard ? pile[pile.length - 1] : null;
+  const label = `${side ? 'Enemy' : 'Your'} ${discard ? 'discard' : 'draw deck'}: ${pile.length} cards`;
+  const content = <><span className="pile-caption">{discard ? 'DISCARD' : 'DECK'} · {pile.length}</span><span className="pile-card-face">{top ? <CardImage id={top.id} /> : !discard && pile.length ? <CardBack /> : <span className="pile-empty" aria-hidden="true" />}</span></>;
+  if (discard) return <button className="battle-pile discard-pile" aria-label={label} title={label} onClick={() => act('discard-view', side)}>{content}</button>;
+  if (!side) return <button className="battle-pile draw-pile" aria-label={label} title="View your roster" onClick={() => act('deck')}>{content}</button>;
+  return <div className="battle-pile draw-pile" aria-label={label} role="img">{content}</div>;
+}
+
+function EnemyHand() {
+  return <div className="enemy-hand"><div>{S.hand[1].map((u) => <i key={u.u} className="hidden-card"><CardBack /></i>)}</div></div>;
+}
+
 export default function Board({ review = false }) {
   // The full battlefield introduction plays only in the first operation.
   const [intro, setIntro] = useState(
@@ -222,55 +240,15 @@ export default function Board({ review = false }) {
   return (
     <>
       <main className="warboard">
-        <div className="wb-top">
-          <button className="discard-panel enemy-discard" onClick={() => act('discard-view', 1)}>
-            <span className="pile-icon">▤</span>
-            <span>ENEMY DISCARD<br /><b>{S.destroyed[1].length}</b></span>
-          </button>
-          <div className="enemy-hand">
-            <small>ENEMY HAND · {S.hand[1].length} &nbsp; | &nbsp; DECK {S.pile[1].length}</small>
-            <div>
-              {S.hand[1].map((u) => <i key={u.u} className="hidden-card"><CardBack /></i>)}
-            </div>
-          </div>
-          <div className="turn-plate">
-            <SettingsButton className="settings-mini" title="Settings">⚙</SettingsButton>
-            TURN <b>{S.round} / 7</b>
-            <small>OPERATION {S.battle} / {CAMPAIGN_LENGTH}</small>
-          </div>
+        <div className="battle-row battle-enemy-row">
+          <div className="battle-hand-row"><Pile side={1} /><EnemyHand /></div>
+          <aside className="battle-status"><div className="turn-plate"><SettingsButton className="settings-mini" title="Settings">⚙</SettingsButton>TURN <b>{S.round} / 7</b></div><div className="supply-art" style={{ backgroundImage: `url(${supplyCrate})` }} aria-label={`${remain} supply remaining`}><small>SUPPLY</small><b><Ticker value={remain} /></b></div></aside>
         </div>
-        <div className="wb-middle">
-          <div className="wb-fronts">
-            {names.map((_, l) => (
-              <Front key={l} l={l} phase={phase} sel={sel} remain={remain} review={review} focus={focus === l} tally={tallyOf(l)} />
-            ))}
-          </div>
-          <aside className="wb-rail">
-            <div className="supply-crate"><small>SUPPLY</small><b><Ticker value={remain} /></b></div>
-            <div className="wb-status">★ <Ticker value={S.stars} /> &nbsp; ♥ <Ticker value={3 - S.score[1]} />/3</div>
-            <button
-              className="wb-deploy"
-              onClick={() => act(phase === 'resolved' ? 'next' : phase === 'resolve' ? 'skip' : 'reveal')}
-              disabled={!['deploy', 'resolve', 'resolved'].includes(phase) || (phase === 'resolve' && (S.fast || !!S.pending))}
-              style={review ? { display: 'none' } : undefined}
-              title={phase === 'resolve' ? 'Resolve the rest of this round instantly' : undefined}
-            >
-              {phase === 'resolved'
-                ? (S.round === 7 ? 'FINISH BATTLE' : 'NEXT TURN')
-                : phase === 'resolve' ? 'SKIP »' : 'DEPLOY »'}
-            </button>
-            <button className="btn" onClick={() => setOverlay('guide', true)}>FIELD GUIDE</button>
-            <button className="btn" onClick={() => act('undo')} disabled={phase !== 'deploy' || !S.q[0].length}>
-              UNDO ORDER
-            </button>
-            <div className="wb-log" title={S.logs.join(' • ')}>{S.logs[0] || ''}</div>
-            <button className="discard-panel player-discard" onClick={() => act('discard-view', 0)}>
-              <span className="pile-icon">▤</span>
-              <span>PLAYER DISCARD<br /><b>{S.destroyed[0].length}</b></span>
-            </button>
-          </aside>
+        <div className="wb-middle"><div className="wb-fronts">{names.map((_, l) => <Front key={l} l={l} phase={phase} sel={sel} remain={remain} review={review} focus={focus === l} tally={tallyOf(l)} />)}</div><aside className="battle-discards" aria-label="Discard piles"><Pile side={1} discard /><Pile side={0} discard /></aside></div>
+        <div className="battle-row battle-player-row">
+          {review ? <ReviewSummary tallying={tally < 3} onSkip={finishTally} /> : <div className="battle-hand-row"><Pile side={0} /><Hand phase={phase} sel={sel} remain={remain} /></div>}
+          <aside className="battle-actions" aria-label="Battle orders"><button className="wb-deploy" onClick={() => act(phase === 'resolve' ? 'skip' : 'reveal')} disabled={!['deploy', 'resolve'].includes(phase) || (phase === 'resolve' && (S.fast || !!S.pending))} style={review ? { display: 'none' } : undefined}>{phase === 'resolved' ? 'RESOLVING…' : phase === 'resolve' ? 'SKIP »' : 'DEPLOY »'}</button><button className="btn" onClick={() => act('undo')} disabled={review || phase !== 'deploy' || !S.q[0].length}>UNDO ORDER</button></aside>
         </div>
-        {review ? <ReviewSummary tallying={tally < 3} onSkip={finishTally} /> : <Hand phase={phase} sel={sel} remain={remain} />}
         {intro && !ui.tutorial && !(S.trainingStep?.startsWith('battle-card') || S.trainingStep === 'battle-control') && <BattleIntro onDone={() => setIntro(false)} setFocus={setFocus} />}
         {!review && !intro && !(S.trainingStep?.startsWith('battle-card') || S.trainingStep === 'battle-control') && S.phase === 'deploy' && <RoundBanner key={`${S.battle}-${S.round}`} />}
       </main>

@@ -1,3 +1,4 @@
+import Star from './Star.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { paperCue, soundCue } from '../audio.js';
 import { reducedMotion } from '../fx.js';
@@ -83,7 +84,7 @@ export default function Report() {
           <div className="report-fronts">{names.map((name, l) => { const a = total(0, l), b = total(1, l); return <div key={name}><span>{name}</span><b>{a} – {b}</b><small>{a > b ? 'SECURED' : a < b ? 'LOST' : 'CONTESTED'}</small></div>; })}</div>
           <div className={`report-awards ${showAwards ? 'visible' : ''}`} ref={awardsRef} aria-live="polite">
             <b>{earned ? `${earned} STAR${earned === 1 ? '' : 'S'} EARNED` : 'NO STARS EARNED'}</b>
-            {earned > 0 && <div className="reward-stars" aria-hidden="true">{Array.from({ length: earned }, (_, i) => <span className="reward-star" key={i}>★</span>)}</div>}
+            {earned > 0 && <div className="reward-stars" aria-hidden="true">{Array.from({ length: earned }, (_, i) => <span className="reward-star" key={i}><Star /></span>)}</div>}
           </div>
           <button className="btn primary" disabled={!done} onClick={() => {
             if (S.trainingStep === 'post-lives' && ui.reportAnimating) setOverlay('reportAnimating', false);

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { volumes, volumeLabels, setVolume, resetVolumes } from '../audio.js';
 import { setOverlay, setTrainingStep } from '../engine.js';
 import { prefs, setPref } from '../prefs.js';
+import { MusicButton } from './Buttons.jsx';
 
 export default function SettingsOverlay() {
   useEffect(() => paperCue(), []);
@@ -15,7 +16,7 @@ export default function SettingsOverlay() {
     <div className="modal" onClick={(ev) => ev.target === ev.currentTarget && close()}>
       <article className="dialog dossier settings-paper" role="dialog" aria-modal="true">
         <div className="dossier-banner">FIELD SETTINGS</div>
-        <p className="dossier-kicker">SIGNALS &amp; AUDIO CONTROL</p>
+        <p className="dossier-kicker">SIGNALS &amp; AUDIO CONTROL</p><div className="settings-music-toggle"><MusicButton /></div>
         {Object.entries(volumeLabels).map(([k, label], i) => {
           const pct = Math.round(volumes[k] * 100);
           return (

@@ -1,3 +1,4 @@
+import Star from './Star.jsx';
 import { useEffect, useRef } from 'react';
 import { D, TYPE_NAMES } from '../data.js';
 import { cardBack } from '../assets.js';
@@ -226,7 +227,7 @@ export default function GameModal() {
     return (
       <Dialog className="remove-dialog roster-dialog" onBackdrop={() => act('cancel-remove')}>
         <h2>REMOVE A UNIT</h2>
-        <p>★ {S.stars} · Spend 3 stars to permanently discharge one copy.</p>
+        <p><Star /> {S.stars} · Spend 3 stars to permanently discharge one copy.</p>
         <DeckGrid action="remove-card" />
         <button className="btn" onClick={() => act('cancel-remove')}>Cancel</button>
       </Dialog>

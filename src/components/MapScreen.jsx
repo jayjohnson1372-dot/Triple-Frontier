@@ -1,14 +1,24 @@
+import Star from './Star.jsx';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { builtMap } from '../assets.js';
-import { CAMPAIGN_LENGTH, opNames, mapIndex } from '../data.js';
-import { S, stages, imm, setTrainingStep } from '../engine.js';
+import { CAMPAIGN_LENGTH, opNames, mapIndex, D } from '../data.js';
+import { S, stages, imm, setTrainingStep, setOverlay } from '../engine.js';
 import { reducedMotion } from '../fx.js';
 import HqBar from './HqBar.jsx';
-import groundBanner from '../assets/img/campaign/banner-ground.png';
-import airBanner from '../assets/img/campaign/banner-air.png';
-import commandBanner from '../assets/img/campaign/banner-command.png';
+import notebook from '../assets/img/campaign/field-notebook-plain.png';
+import bullet from '../assets/img/campaign/life-bullet.png';
+import groundBanner from '../assets/img/campaign/enemy-ground.png';
+import armoredBanner from '../assets/img/campaign/enemy-armored.png';
+import airBanner from '../assets/img/campaign/enemy-air.png';
+import commandBanner from '../assets/img/campaign/enemy-high-command.png';
 
-const bannerArt = [groundBanner, airBanner, commandBanner];
+function bannerFor(stage, index) {
+  if (index === CAMPAIGN_LENGTH - 1) return commandBanner;
+  const counts = { G: 0, A: 0, F: 0 };
+  stage?.d.forEach((id) => { if (D[id]) counts[D[id].t]++; });
+  const dominant = Object.keys(counts).reduce((best, type) => counts[type] > counts[best] ? type : best, 'G');
+  return { G: groundBanner, A: armoredBanner, F: airBanner }[dominant];
+}
 const regions = ['Normandy', 'Normandy', 'Normandy', 'Normandy', 'Northern France', 'Northern France', 'Northern France', 'Belgium', 'Belgium', 'Belgium', 'Netherlands', 'Netherlands', 'Western Germany', 'Western Germany', 'Western Germany', 'Ruhr'];
 
 // The company's route winds across the battlefield from its western base.
@@ -31,7 +41,6 @@ function route(from, to, index) {
 
 export default function MapScreen() {
   const current = S.battle;
-  const selected = stages[current];
   const newest = Math.min(current, CAMPAIGN_LENGTH - 1);
   // Keep the transition decision stable throughout this visit, including unrelated renders.
   const [transition] = useState(() => ({
@@ -55,9 +64,16 @@ export default function MapScreen() {
 
   return (
     <div className="hqscreen">
-      <HqBar title="Campaign operations map" />
+
       <div className="hqmap">
         <div className="mapcanvas campaign-table" style={{ backgroundImage: `url('${builtMap}')` }}>
+          <HqBar /><button className="btn map-depot-return" onClick={() => imm('return-depot')}>Supply Depot ▸</button>
+          <button className="map-field-notebook" onClick={() => setOverlay('guide', true)} aria-label="Open field guide and unit encyclopedia" title="Open field guide">
+            <img src={notebook} alt="" draggable="false" />
+          </button>
+          <div className="map-life-bullets" aria-label={`${Math.max(0, 3 - S.score[1])} of 3 lives remaining`}>
+            {[0, 1, 2].filter((i) => i < 3 - S.score[1]).map((i) => <img key={i} src={bullet} alt="" draggable="false" />)}
+          </div>
           <svg className="campaign-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {(waitingForOrders ? [] : positions.slice(0, newest + 1)).map((_, i) => {
               const path = route(points[i], points[i + 1], i);
@@ -76,25 +92,23 @@ export default function MapScreen() {
               </g>;
             })}
           </svg>
-          <div className="campaign-base" style={{left: `${base[0]}%`, top: `${base[1]}%`}} aria-label="Normandy landing base">
-            <span className="base-insignia" aria-hidden="true">★</span><span className="base-label">NORMANDY BASE</span>
+          <div className="campaign-base" style={{left: `${base[0]}%`, top: `${base[1]}%`}} aria-label="Headquarters">
+            <span className="base-insignia" aria-hidden="true"><Star /></span><span className="base-label">HEADQUARTERS</span>
           </div>
           {(waitingForOrders ? [] : positions.slice(0, newest + 1)).map(([x, y], i) => {
             const done = i < current;
             const active = i === current;
             const stars = S.history[i]?.stars ?? 0;
             const isNew = (advanced || introduction) && active;
-            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''}`}
+            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''} tier-${Math.min(4, 1 + Math.floor(i / 5))}`}
               style={{ left: `${x}%`, top: `${y}%`, '--banner-delay': `${marchMs + 80}ms` }} onClick={() => { if (S.trainingStep === 'map-banner' || S.trainingStep === 'map-travel') setTrainingStep('intel-hint'); imm('pick', i); imm('intel'); }} disabled={!active}
               aria-label={`${active ? 'View enemy intelligence' : 'Completed battle'} · ${regions[i]} · ${opNames[mapIndex(i)]}`}
               title={`${regions[i]} · ${opNames[mapIndex(i)]}`}>
-              <img className="banner-art" src={bannerArt[i % bannerArt.length]} alt="" draggable="false" />
-              {done && <span className="banner-label">★ {stars}</span>}
+              <img className="banner-art" src={bannerFor(stages[i], i)} alt="" draggable="false" />
+              {done && <span className="banner-label"><Star /> {stars}</span>}
             </button>;
           })}
-          <button className="btn map-back" onClick={() => imm('menu')}>HQ</button>
-          <div className="map-note">{selected ? `${selected.n} · ${regions[current]} · ${selected.d.length} units` : 'Campaign concluded.'}</div>
-          <button className="map-go" onClick={() => { imm('pick', current); imm('launch'); }} disabled={!selected}>CONTINUE ▸</button>
+
         </div>
       </div>
     </div>

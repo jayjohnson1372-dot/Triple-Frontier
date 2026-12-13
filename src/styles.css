@@ -177,3 +177,64 @@ header{padding:5px 10px;min-height:52px}header h1{font-size:clamp(18px,2vw,30px)
   box-shadow:none!important;
 }
 .dossier-banner{clip-path:none!important}
+/* Stronger path and distinct palette for each campaign difficulty. */
+.route-line{stroke-width:5px!important;stroke-dasharray:9px 8px!important}
+.operation-banner.tier-2 .banner-art{filter:hue-rotate(135deg) saturate(1.25) brightness(.95) drop-shadow(2px 3px 1px #1d160dbb)!important}
+.operation-banner.tier-3 .banner-art{filter:sepia(.35) hue-rotate(305deg) saturate(1.7) brightness(.87) drop-shadow(2px 3px 1px #1d160dbb)!important}
+.operation-banner.tier-4 .banner-art{width:clamp(78px,8vw,118px)}
+/* The notebook and three identical cartridges are interactive map objects. */
+.map-field-notebook{position:absolute;z-index:5;top:1%;right:1%;width:19%;height:27%;padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(3px 5px 4px #000a);transition:filter .2s,transform .2s}
+.map-field-notebook:hover,.map-field-notebook:focus-visible{filter:brightness(1.2) drop-shadow(0 0 8px #e8d4a1);transform:translateY(-2px)}
+.map-field-notebook img{display:block;width:100%;height:100%;object-fit:contain}
+.map-life-bullets{position:absolute;z-index:4;top:0;left:12%;width:24%;height:9%;display:flex;align-items:center;justify-content:center;gap:2%}
+.map-life-bullets img{display:block;width:31%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 2px #0009)}
+.map-life-bullets img.lost{opacity:.2;filter:grayscale(1) brightness(.6)}
+.guide-type-filters{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.guide-type-filters button{border:2px solid #6b4b2d;background:#d6ba83;color:#3b2a1c;padding:5px 7px;font:900 10px Impact,sans-serif;letter-spacing:.5px}
+.guide-type-filters button[aria-pressed=true]{background:#4c5836;color:#f8e8c5;outline:1px solid #dfc99a}
+/* Campaign props and readable field guide. */
+.map-field-notebook{transform:rotate(17deg);width:17%;height:24%;top:2%;right:3%}
+.map-field-notebook:hover,.map-field-notebook:focus-visible{transform:rotate(17deg) translateY(-3px)}
+.map-life-bullets{left:12%;width:30%;height:12%;gap:1%}
+.map-life-bullets img{width:31%}.map-life-bullets img:nth-child(1){transform:rotate(-10deg) translateY(5%)}.map-life-bullets img:nth-child(2){transform:rotate(7deg) translateY(-6%)}.map-life-bullets img:nth-child(3){transform:rotate(-4deg) translateY(8%)}
+.banner-art,.operation-banner.tier-4 .banner-art{width:clamp(46px,5vw,70px)}
+.base-insignia{width:clamp(46px,5vw,72px);height:clamp(46px,5vw,72px);font-size:clamp(25px,3vw,42px)}
+.field-guide.dialog:not(.intel-dialog){background:transparent!important;border:0!important;box-shadow:none!important;padding:8px!important}
+.field-guide .guide-header,.field-guide .guide-tabs{background:#b89866;padding-left:12px;padding-right:12px}
+.field-guide .guide-grid{grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px}
+.field-guide .guide-tile .original-card{height:auto;aspect-ratio:5/7}
+.field-guide .guide-tile span{font:900 clamp(13px,1.2vw,17px)/1.1 Impact,'Arial Black',sans-serif}
+.guide-unknown{aspect-ratio:5/8;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#5b4c32;color:#f6d797;border:3px solid #2d2116;box-shadow:inset 0 0 0 3px #b08c54}
+.guide-unknown span{font:900 clamp(60px,7vw,100px)/1 Impact,sans-serif!important;text-shadow:3px 4px #21170d;transform:rotate(-8deg)}
+.guide-unknown b{font:900 13px Impact,sans-serif;letter-spacing:1px}
+.field-guide .guide-detail p,.field-guide .guide-search input{font:600 clamp(16px,1.4vw,20px)/1.35 'Arial Narrow',Arial,sans-serif}
+.field-guide .guide-tabs button,.guide-type-filters button{font-size:clamp(14px,1.2vw,19px)}
+/* Larger, differently angled notebook and a four-column card index. */
+.map-field-notebook{width:29.75%;height:42%;top:0;right:1%;transform:rotate(-18deg)}
+.map-field-notebook:hover,.map-field-notebook:focus-visible{transform:rotate(-18deg) translateY(-3px)}
+.field-guide.dialog:not(.intel-dialog){position:relative;padding:8px!important;overflow:visible!important}
+.field-guide .guide-close{position:absolute;z-index:3;right:12px;top:8px}
+.field-guide .guide-tabs{background:transparent;padding:0 60px 0 8px}
+.field-guide .guide-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.field-guide .guide-grid .guide-tile{box-sizing:border-box;aspect-ratio:5/7;width:100%;padding:0;overflow:hidden}
+.field-guide .guide-grid .guide-tile:not(.guide-unknown):not(.enemy-tile){background:transparent;border:0;box-shadow:none}
+.field-guide .guide-grid .guide-tile .original-card{display:block;width:100%;height:100%;object-fit:contain}
+.field-guide .guide-grid .guide-unknown{aspect-ratio:5/7}
+.field-guide .guide-grid .enemy-tile{display:flex;flex-direction:column;padding:4px}
+.field-guide .guide-grid .enemy-tile .enemy-portrait{flex:1;min-height:0;width:100%}
+.field-guide .guide-empty-detail{font:900 18px Impact,sans-serif;color:#54321c}
+/* Compact campaign controls leave the illustrated scene unobstructed. */
+.hqscreen{position:relative}
+.hq-menu-toggle{position:absolute;z-index:12;top:10px;left:10px;width:46px;height:46px;border:2px solid #d5b576;background:#343c27e8;color:#ffedc4;font:900 27px/1 Arial,sans-serif;box-shadow:2px 3px 4px #0009;cursor:pointer}
+.hq-menu-toggle:hover,.hq-menu-toggle:focus-visible{background:#596543;outline:2px solid #f5d995}
+.settings-music-toggle{display:flex;justify-content:center;margin:8px}
+.map-depot-return{position:absolute;z-index:8;left:10px;bottom:10px;font-size:clamp(12px,1vw,17px)}
+.map-field-notebook{transform:rotate(-33deg);top:-3%;right:-1%}
+.map-field-notebook:hover,.map-field-notebook:focus-visible{transform:rotate(-33deg) translateY(-3px)}
+/* Clip the source images to their printed rounded edge, removing the brown corners. */
+.original-card{border-radius:12% / 8.6%;clip-path:inset(0 round 12% / 8.6%)}
+.star-icon{display:inline-block;width:1.15em;height:1.15em;object-fit:contain;vertical-align:-.16em}
+.depot>.star{background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;outline:0!important;display:flex;flex-direction:column;align-items:center;gap:0;padding:0!important;color:#ffe6aa!important;font:900 clamp(22px,3vw,40px)/1 Impact,sans-serif;text-shadow:2px 2px #29190d!important}
+.depot>.star .star-icon{width:clamp(48px,6vw,90px);height:clamp(48px,6vw,90px)}
+.review-summary{width:fit-content;max-width:100%;margin:auto;padding:8px 18px!important}
+.mapcanvas .hq-menu-toggle{top:1%;left:1%}.mapcanvas .map-depot-return{left:1%;bottom:1%}
