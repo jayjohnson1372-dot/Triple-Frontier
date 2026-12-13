@@ -1,9 +1,11 @@
 import { paperCue } from '../audio.js';
 import { useEffect, useRef, useState } from 'react';
 import { D } from '../data.js';
-import { S, stages, setOverlay } from '../engine.js';
+import { S, stages, setOverlay, setTrainingStep } from '../engine.js';
 import { CardImage } from './Card.jsx';
+import EnemyPortrait from './EnemyPortrait.jsx';
 import IntelSummary from './IntelSummary.jsx';
+import { enemyPlan } from '../enemyPlans.js';
 
 /** Enemy dossier for the next operation, with an expandable full deck list. */
 export default function IntelOverlay() {
@@ -18,9 +20,8 @@ export default function IntelOverlay() {
 
   const v = stages[S.battle];
   if (!v) return null;
-  const close = () => setOverlay('intel', false);
+  const close = () => { if (['intel-hint', 'intel-viewed'].includes(S.trainingStep)) setTrainingStep('map-ready'); setOverlay('intel', false); };
   const ids = [...new Set(v.d.filter((id) => D[id]))];
-  const feature = [...ids].sort((a, b) => D[b].c - D[a].c)[0];
   const counts = { G: 0, F: 0, A: 0 };
   v.d.forEach((id) => D[id] && counts[D[id].t]++);
 
@@ -30,8 +31,8 @@ export default function IntelOverlay() {
         <div className="dossier-banner">ENEMY INTELLIGENCE</div>
         <div className="dossier-brief">
           <div className="intel-photo">
-            {feature && <CardImage id={feature} />}
-            <small>IDENTIFIED ENEMY UNIT</small>
+            <EnemyPortrait name={v.n} />
+            <small>ENEMY DIVISION · FIELD REPORT</small>
           </div>
           <div className="dossier-copy">
             <p className="dossier-kicker">RESTRICTED · FIELD ORDER {String(S.battle + 1).padStart(2, '0')}</p>
@@ -42,11 +43,12 @@ export default function IntelOverlay() {
               <span>AIRCRAFT <b>{counts.F}</b></span>
               <span>ARMORED <b>{counts.A}</b></span>
             </div>
-            <p>Study the enemy's forces before issuing your orders.</p>
+            <p><b>GAME PLAN:</b> {enemyPlan(v)}</p>
           </div>
         </div>
+        {S.trainingStep === 'intel-hint' && <p className="intel-training-note"><b>INTELLIGENCE:</b> Inspect the enemy’s full deck before choosing your approach.</p>}
         <div className="dossier-actions">
-          <button ref={firstButton} className="btn" onClick={() => setExpanded(!expanded)}>
+          <button ref={firstButton} className="btn" onClick={() => { if (!expanded && S.trainingStep === 'intel-hint') setTrainingStep('intel-viewed'); setExpanded(!expanded); }}>
             {expanded ? 'Hide enemy deck' : 'View full enemy deck ▸'}
           </button>
           <button className="btn primary" onClick={close}>Understood ▸</button>

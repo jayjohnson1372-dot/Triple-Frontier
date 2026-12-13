@@ -29,8 +29,8 @@ rows.forEach(([id, n, t, c, p, a]) => (D[id] = { id, n, t, c, p, a }));
 
 export const TYPE_NAMES = { G: 'Ground', F: 'Aircraft', A: 'Armored' };
 
-export const STARTER_DECK = [...Array(5).fill('infantry'), 'recon', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'rifle', 'escort', 'machine'];
-export const BASE_RECRUITS = new Set(['infantry', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'escort', 'machine']);
+export const STARTER_DECK = [...Array(5).fill('infantry'), 'recon', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'rifle', 'escort', 'machine', 'mortar', 'veteran'];
+export const BASE_RECRUITS = new Set(['infantry', 'recon', 'tank', 'commander', 'jeep', 'rifle', 'escort', 'machine', 'mortar', 'veteran']);
 
 export const CAMPAIGN_LENGTH = 16;
 

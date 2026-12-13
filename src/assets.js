@@ -7,10 +7,10 @@ const byName = Object.fromEntries(
 /** Card id -> image URL (also includes village/bridge/airfield terrain). */
 export const A = byName;
 export const extraTerrain = [byName['terrain-1'], byName['terrain-2'], byName['terrain-3']];
-export const builtMap = byName['campaign-map'];
+export { default as builtMap } from './assets/img/campaign/lamplit-table.png';
 export const depotArt = byName.depot;
 
-export { default as cardBack } from './assets/img/card-back.svg';
+export { default as cardBack } from './assets/img/card-back.png';
 
 export { default as musicUrl } from './assets/audio/music.mp3';
 export { default as battleAmbienceUrl } from './assets/audio/ambience-battle.mp3';

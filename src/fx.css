@@ -802,3 +802,32 @@
   .card-view-body { flex-direction: column; }
   .roster-grid { --rc: 130px; }
 }
+
+/* Keep only the lifted copy visible while a card is being dragged or returned. */
+.warboard .wb-hand .card.drag-source{visibility:hidden!important}
+.warboard .wb-bottom:not(.review-lower){flex-direction:row;align-items:stretch;padding:3px 6px;gap:8px}
+.warboard .wb-bottom:not(.review-lower) .wb-hand{order:0;min-width:0;flex:1;padding:12px 4px 3px!important;align-items:center}
+.warboard .wb-bottom:not(.review-lower) .wb-handbar{order:1;display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:3px;min-width:76px}
+.warboard .wb-bottom:not(.review-lower) .wb-handbar .btn{font-size:10px;padding:4px 6px;white-space:nowrap}
+.training-wait{position:fixed;inset:0;z-index:29;background:transparent}
+.card-training-entry{animation:training-fade-in 1s ease-out both}
+@keyframes training-fade-in{from{opacity:0}to{opacity:1}}
+.training-pointer{background:transparent!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;color:#302419!important;font:900 14px Impact,'Arial Black',sans-serif!important;text-shadow:0 1px #f2d39c!important}
+.training-pointer.training-cost,.training-pointer.training-power{top:7%!important}
+@media(prefers-reduced-motion:reduce){.card-training-entry{animation:none}}
+.warboard{grid-template-rows:clamp(50px,8vh,90px) minmax(0,1fr) clamp(160px,27vh,270px)}
+.warboard .wb-bottom{height:100%!important;max-height:100%;margin:0}
+/* Newspaper report: inked front pages tumble into view, then the award joins HQ. */
+.report-scene{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:14px;background:radial-gradient(ellipse at center,#68573b77,#171b16 75%)}
+.report-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,300px);gap:22px;align-items:center;width:min(1050px,100%);justify-items:center}
+.report-front-page{position:relative;width:min(100%,calc(100dvh - 130px),700px);aspect-ratio:1;filter:drop-shadow(8px 12px 13px #000a);animation:newspaper-spin 1.15s cubic-bezier(.14,.75,.26,1) both;transform-origin:center}
+.report-front-image{display:block;width:100%;height:100%;object-fit:contain}
+.report-print{position:absolute;left:5%;right:5%;top:3%;height:37%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#1c1714;font-family:Georgia,serif}
+.report-print small{font:700 clamp(8px,1vw,13px) Georgia,serif;letter-spacing:1px;color:#30251b}.report-publisher{width:100%;border-block:3px double #281e18;font:900 clamp(20px,3vw,42px)/1 Georgia,serif;letter-spacing:-.7px;padding:1.5% 0}.report-headline{font:900 clamp(21px,3.1vw,45px)/1.02 Georgia,serif;padding-top:3%;text-wrap:balance}.report-result{font:900 clamp(15px,2vw,26px)/1 Georgia,serif;border:3px solid #30251d;padding:2px 8px;margin-top:2%;transform:rotate(-4deg)}
+.report-ledger{width:100%;padding:18px 17px;color:#302419;text-align:center;border:12px solid transparent;border-image:url('./assets/img/campaign/weathered-paper.png') 115 fill / 12px / 0 stretch;animation:report-ledger-in .5s ease-out 1.05s both}
+.report-ledger small{color:#684027;font:bold 11px Georgia,serif;letter-spacing:.8px}.report-ledger h2{font:900 clamp(20px,2.2vw,29px)/1.05 Impact,sans-serif;margin:8px 0 12px}.report-fronts{display:grid;gap:3px}.report-fronts>div{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;border-top:1px solid #735234;padding:5px 2px;font:13px Georgia,serif}.report-fronts b{font-size:17px}.report-fronts small{grid-column:1/-1;font-size:9px}.report-ledger .btn{width:100%;font-size:12px;padding:8px 7px;margin-top:10px}
+.report-awards{visibility:hidden;min-height:66px;padding:8px 0 3px;font:900 12px Impact,sans-serif;letter-spacing:1px}.report-awards.visible{visibility:visible;animation:report-ledger-in .3s ease-out both}.reward-stars{display:flex;justify-content:center;gap:8px;overflow:visible}.reward-star{display:inline-block;position:relative;z-index:50;color:#ffe189;text-shadow:1px 2px #5a3814,0 0 9px #fff4a3;font:900 35px/1 Georgia,serif}
+@keyframes newspaper-spin{from{opacity:0;transform:rotate(-500deg) scale(.08)}70%{opacity:1}to{opacity:1;transform:rotate(0) scale(1)}}
+@keyframes report-ledger-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){.report-scene{display:block}.report-spread{display:flex;flex-direction:column;gap:12px}.report-front-page{width:min(100%,420px)}.report-ledger{max-width:420px}.report-print small{font-size:8px}.report-publisher{font-size:clamp(19px,5vw,30px)}.report-headline{font-size:clamp(19px,5vw,31px)}}
+@media(prefers-reduced-motion:reduce){.report-front-page,.report-ledger,.report-awards.visible{animation:none}}

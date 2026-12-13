@@ -65,10 +65,10 @@ function startPointerDrag(ev, el, u, onDragged) {
     onDragged();
     const zone = hover;
     setHover(null);
-    drag.u = null;
     if (e.type === 'pointerup' && zone?.classList.contains('can-deploy')) {
       dropRects.set(u.u, ghost.getBoundingClientRect());
       ghost.remove();
+      drag.u = null;
       act('deploy', Number(zone.dataset.lane));
       return;
     }
@@ -82,9 +82,9 @@ function startPointerDrag(ev, el, u, onDragged) {
       ],
       { duration: 240, easing: 'cubic-bezier(.3,.7,.3,1)' },
     );
-    if (back && now.width) back.finished.catch(() => {}).then(() => ghost.remove());
-    else ghost.remove();
-    selectCard(null);
+    const finishReturn = () => { ghost.remove(); drag.u = null; selectCard(null); };
+    if (back && now.width) back.finished.catch(() => {}).then(finishReturn);
+    else finishReturn();
   };
 
   window.addEventListener('pointermove', move);
@@ -111,7 +111,7 @@ function HandCard({ u, delay, selected, poor, canDrag }) {
         layout: { type: 'spring', stiffness: 500, damping: 40 },
       }}
       onPointerDown={(ev) => {
-        if (ev.button !== 0 || !canDrag) return;
+        if (ev.button !== 0 || !canDrag || drag.u !== null) return;
         startPointerDrag(ev, ref.current, u, () => {
           justDragged.current = true;
           setTimeout(() => (justDragged.current = false));
@@ -156,12 +156,6 @@ export default function Hand({ phase, sel, remain }) {
   return (
     <div className="lower wb-bottom">
       <div className="wb-handbar">
-        <b>YOUR HAND · {hand.length}</b>
-        <span>
-          {sel
-            ? 'Drop or click on a highlighted front'
-            : phase === 'deploy' ? 'Drag a unit onto a front, or click a unit then a front' : 'Review the battlefield'}
-        </span>
         <button className="btn" onClick={() => act('deck')}>Roster {S.decks[0].length}</button>
         <MusicButton />
         <button className="btn" onClick={() => imm('fx')}>FX {audioState.fx ? 'ON' : 'OFF'}</button>

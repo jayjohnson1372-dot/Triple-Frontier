@@ -2,7 +2,7 @@
 
 const KEY = 'tf-prefs';
 
-export const prefs = { speed: 'normal' };
+export const prefs = { speed: 'normal', tutorialEnabled: true };
 try {
   Object.assign(prefs, JSON.parse(localStorage.getItem(KEY) || '{}'));
 } catch {

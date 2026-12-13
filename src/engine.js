@@ -11,7 +11,7 @@ import {
 import { A, extraTerrain } from './assets.js';
 import { audioState, soundCue, playPing } from './audio.js';
 import { reducedMotion } from './fx.js';
-import { speedFactor } from './prefs.js';
+import { prefs, speedFactor } from './prefs.js';
 
 // ---------------------------------------------------------------- store
 
@@ -38,7 +38,7 @@ export let mainMenu = true;
 /** Campaign map location the player picked for the next operation. */
 export let picked = null;
 /** Overlays that sit on top of any screen. */
-export const ui = { intel: false, settings: false, tutorial: false };
+export const ui = { intel: false, settings: false, tutorial: false, guide: false };
 
 let uid = 0;
 
@@ -88,6 +88,7 @@ export const stage = () => stages[Math.min(Math.max(S.battle - 1, 0), CAMPAIGN_L
 export function start(newCampaign = false) {
   mainMenu = true;
   picked = null;
+  ui.reportAnimating = false;
   const allStages = enemyTiers.flat();
   const orderKey = 'triple-frontier-order-v2';
   let saved;
@@ -106,6 +107,7 @@ export function start(newCampaign = false) {
     logs: [],
     preview: null,
     history: [],
+    trainingStep: prefs.tutorialEnabled !== false ? 'map-goal' : null,
     phase: 'map',
   };
   render();
@@ -130,6 +132,13 @@ function battle() {
   draw(1, 5);
   log('Battle ' + S.battle + ' begins — ' + stage().n + ' (' + S.decks[1].length + ' enemy cards).');
   begin();
+  if (S.battle === 1 && S.trainingStep) {
+    S.trainingStep = 'battle-card-wait';
+    const example = S.hand[0][0];
+    S.trainingCardId = example?.id;
+    S.selected = example?.u ?? null;
+    render();
+  }
 }
 
 function begin() {
@@ -867,6 +876,7 @@ function finishBattle() {
   S.winner = w[0] >= 2 ? 0 : w[1] >= 2 ? 1 : -1;
   if (S.winner >= 0) S.score[S.winner]++;
   S.history.push({ name: stage().n, result: S.winner, stars: w[0] });
+  if (S.battle === 1 && S.trainingStep) S.trainingStep = 'post-lives';
   S.phase = S.battle >= CAMPAIGN_LENGTH || S.score[1] >= 3 ? 'end' : 'draft';
   S.offers = S.phase === 'draft' ? rewardOffers() : [];
   log(S.winner === 0 ? 'Battle won.' : S.winner === 1 ? 'Battle lost.' : 'Battle drawn.');
@@ -1013,7 +1023,7 @@ export function act(name, key) {
 export function imm(name, key) {
   soundCue('click');
   switch (name) {
-    case 'report': S.reviewing = false; break;
+    case 'report': S.reviewing = false; ui.reportAnimating = true; break;
     case 'fx': audioState.fx = !audioState.fx; break;
     case 'enter':
       playPing();
@@ -1061,3 +1071,6 @@ export function setOverlay(name, open) {
   ui[name] = open;
   render();
 }
+
+/** Advance or dismiss the contextual first-campaign training. */
+export function setTrainingStep(step) { S.trainingStep = step; render(); }

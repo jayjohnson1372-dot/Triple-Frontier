@@ -106,7 +106,7 @@ export default function Depot() {
       <section className="depot" style={{ '--depot-art': `url('${depotArt}')` }}>
         <small>Reinforcements and matériel · requisition ledger</small>
         <h2>FIELD SUPPLY DEPOT</h2>
-        <p className="star">★ {S.stars} available · {recruitCost} recruited this visit</p>
+        <p className="star">★ {S.stars} available</p>
         <div className="depot-floor">
           <button
             className="reroll-control"

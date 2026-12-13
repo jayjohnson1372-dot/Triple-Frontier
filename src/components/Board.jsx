@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CAMPAIGN_LENGTH, D, opNames, mapIndex } from '../data.js';
-import { S, names, tactical, terrainArt, total, legal, unitCost, queuedAt, act, imm, picked } from '../engine.js';
+import { S, names, tactical, terrainArt, total, legal, unitCost, queuedAt, act, imm, picked, ui, setOverlay } from '../engine.js';
 import { radioCue, soundCue } from '../audio.js';
 import { reducedMotion, shake } from '../fx.js';
 import { speedFactor } from '../prefs.js';
@@ -184,11 +184,12 @@ function RoundBanner() {
 }
 
 export default function Board({ review = false }) {
-  // The intro plays when a battle opens on its first turn, before any orders are given.
+  // The full battlefield introduction plays only in the first operation.
   const [intro, setIntro] = useState(
-    () => !review && S.round === 1 && S.phase === 'deploy' && !S.q[0].length && !reducedMotion(),
+    () => !review && !S.trainingStep && S.battle === 1 && S.round === 1 && S.phase === 'deploy' && !S.q[0].length && !reducedMotion(),
   );
   const [focus, setFocus] = useState(null);
+
 
   // End-of-battle count: each front in turn (index of the front being counted; 3 = done).
   const [tally, setTally] = useState(3);
@@ -233,7 +234,7 @@ export default function Board({ review = false }) {
             </div>
           </div>
           <div className="turn-plate">
-            <SettingsButton className="settings-mini" title="Audio settings">⚙</SettingsButton>
+            <SettingsButton className="settings-mini" title="Settings">⚙</SettingsButton>
             TURN <b>{S.round} / 7</b>
             <small>OPERATION {S.battle} / {CAMPAIGN_LENGTH}</small>
           </div>
@@ -258,6 +259,7 @@ export default function Board({ review = false }) {
                 ? (S.round === 7 ? 'FINISH BATTLE' : 'NEXT TURN')
                 : phase === 'resolve' ? 'SKIP »' : 'DEPLOY »'}
             </button>
+            <button className="btn" onClick={() => setOverlay('guide', true)}>FIELD GUIDE</button>
             <button className="btn" onClick={() => act('undo')} disabled={phase !== 'deploy' || !S.q[0].length}>
               UNDO ORDER
             </button>
@@ -269,8 +271,8 @@ export default function Board({ review = false }) {
           </aside>
         </div>
         {review ? <ReviewSummary tallying={tally < 3} onSkip={finishTally} /> : <Hand phase={phase} sel={sel} remain={remain} />}
-        {intro && <BattleIntro onDone={() => setIntro(false)} setFocus={setFocus} />}
-        {!review && !intro && S.phase === 'deploy' && <RoundBanner key={`${S.battle}-${S.round}`} />}
+        {intro && !ui.tutorial && !(S.trainingStep?.startsWith('battle-card') || S.trainingStep === 'battle-control') && <BattleIntro onDone={() => setIntro(false)} setFocus={setFocus} />}
+        {!review && !intro && !(S.trainingStep?.startsWith('battle-card') || S.trainingStep === 'battle-control') && S.phase === 'deploy' && <RoundBanner key={`${S.battle}-${S.round}`} />}
       </main>
       <GameModal />
     </>

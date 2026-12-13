@@ -1,7 +1,7 @@
 import { paperCue } from '../audio.js';
 import { useEffect, useRef, useState } from 'react';
 import { volumes, volumeLabels, setVolume, resetVolumes } from '../audio.js';
-import { setOverlay } from '../engine.js';
+import { setOverlay, setTrainingStep } from '../engine.js';
 import { prefs, setPref } from '../prefs.js';
 
 export default function SettingsOverlay() {
@@ -57,6 +57,10 @@ export default function SettingsOverlay() {
           </div>
           <output />
         </div>
+        <p className="dossier-kicker settings-gap">TRAINING</p>
+        <label className="tutorial-setting"><span><b>First-battle tutorial</b><small>Show the field manual when a new campaign begins.</small></span>
+          <input type="checkbox" checked={prefs.tutorialEnabled !== false} onChange={(ev) => { setPref('tutorialEnabled', ev.target.checked); if (!ev.target.checked) setTrainingStep(null); refresh((n) => n + 1); }} />
+        </label>
         <div className="dossier-actions">
           <button
             className="btn"
