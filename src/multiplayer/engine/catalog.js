@@ -162,6 +162,36 @@ export const DECKS = [
     description: "Turn reconnaissance and discard into extra cards. Plan the decisive deployment around Spy Plane and Fox-Trot.",
     cards: 'infantry planner scrapper scanner repellant sweeper supplyplane foxtrot abrahm rescue hellcat cruiser sweeper recon huntsman sniper'.split(' '),
   },
+  {
+    id: 'aftershock', name: 'Aftershock Battalion',
+    description: "Leave a slot beside Air Striker and Mortar-Man. Send in the Commander to repeat their reveals.",
+    cards: 'fieldcommander officer engineer scout infantry presser rifle sniper footman veteran mortar airstriker armsdealer flamethrower turret fieldcommander'.split(' '),
+  },
+  {
+    id: 'blackwatch', name: 'Black Watch',
+    description: "Discard Lone Survivor to deploy it free or Shadow Force to force two enemy discards. Play Squad Leader as your hand empties.",
+    cards: 'shadow shadow survivor survivor basterds basterds squadleader engineer engineer officer scrapper littleman panzer sniper reinforce rescue'.split(' '),
+  },
+  {
+    id: 'salvage', name: 'Salvage Corps',
+    description: "Deploy Chief-Captain where Search Party is waiting. Spend the supply windfall on heavy reinforcements next turn.",
+    cards: 'chief chief searchparty searchparty planner dummy recon officer presser harley incindiary rescue easycompany tank goliath sherman'.split(' '),
+  },
+  {
+    id: 'highflight', name: 'Cloudbreak Squadron',
+    description: "Launch Twin-sters to cut the cost of Air-Chieftan. Keep a slot open for Salvado to capture an enemy aircraft.",
+    cards: 'airchief airchief twinster twinster pathrazer dogfighter hawker hawker interceptor salvado recon firefly firefly pacifier escort coms'.split(' '),
+  },
+  {
+    id: 'windfall', name: 'Windfall Convoy',
+    description: "Bring in Supply Trucks and Rover. Let unused supply power Raptor-27 or spend it on heavy armor at a second front.",
+    cards: 'raptor truck truck rover supplyplane tank officer hawker presser scout firefly firefly jeep light abrahm rocket'.split(' '),
+  },
+  {
+    id: 'ironclad', name: 'Ironclad Guard',
+    description: "Use Arms-Dealer to boost Agitator before deployment. Let it double each turn while Man of Valor holds another front alone.",
+    cards: 'agitator commander armsdealer armsdealer drill bunker medic recon pacifier presser scout valor officer transport dingo easycompany'.split(' '),
+  },
 ];
 
 // Templates are editable starting points. Only a published roster is sent to

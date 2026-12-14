@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {BUILD_TEMPLATES, DECKS} from '../src/multiplayer/engine/catalog.js';
 import {createGame, applyAction, viewFor, resultOf} from '../src/multiplayer/engine/index.js';
+import {LOCATION_NAMES} from '../src/multiplayer/engine/locations.js';
 
 const play = (g,s,unit,lane=0) => applyAction(g,s,{type:'place',unit,lane});
 const commit = (g,s) => applyAction(g,s,{type:'commit'});
@@ -22,6 +23,42 @@ function fixture(round=4) {
   }
   return {g,add};
 }
+
+test('both seats see the same three fronts per battle without shifting gameplay randomness',()=>{
+  const decks=['vanguard','airwing'];
+  const g=createGame(decks,{seed:42,mode:'campaign'});
+  // Baseline before terrain selection was added.
+  assert.equal(g.rngState,3407366880);
+  assert.deepEqual(g.hand,[[10,7,12,9,3],[25,27,32,17,22]]);
+  assert.deepEqual(g.locations,createGame(decks,{seed:42}).locations);
+  const visited=[];
+  for(let i=0;i<13;i++) {
+    const indices=viewFor(g,0).locations;
+    assert.equal(new Set(indices).size,3);
+    assert.ok(indices.every(k=>Number.isInteger(k) && LOCATION_NAMES[k]));
+    assert.deepEqual(indices,viewFor(reconnect(g),1).locations);
+    if(i<12) visited.push(...indices);
+    for(let turn=1;turn<=7;turn++) reveal(g);
+    assert.deepEqual(viewFor(g,0).locations,indices);
+    choose(g,0); choose(g,1);
+  }
+  assert.equal(new Set(visited).size,36);
+});
+
+test('movement choices and suppression logs reference the selected front art',()=>{
+  const {g,add}=fixture();
+  const names=g.locations.map(i=>LOCATION_NAMES[i]);
+  play(g,0,add(0,'shockmortar'));
+  play(g,0,add(0,'special'));
+  reveal(g);
+  assert.deepEqual(viewFor(g,0).prompt.options.map(o=>o.label),names.slice(1));
+  choose(g,0,1);
+  for(const seat of [0,1]) {
+    const {logs}=viewFor(g,seat);
+    assert.ok(logs.includes(names[0]+' closed to opposing deployments on turn 5.'));
+    assert.ok(logs.includes('Marine moved to '+names[2]+'.'));
+  }
+});
 
 test('Commander repeats only ready friendly Ground reveals, in order and without recursion',()=>{
   const {g,add}=fixture();

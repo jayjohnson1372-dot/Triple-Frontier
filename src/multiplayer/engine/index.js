@@ -2,6 +2,7 @@
 // actions so that either client can resume the same battle from a snapshot.
 import {modifiers as MODIFIERS} from '../../data.js';
 import {CARDS, DECKS, customDeckProblem, validDeckCards} from './catalog.js';
+import {LOCATION_NAMES} from './locations.js';
 
 const LANES = [0, 1, 2];
 const SEATS = [0, 1];
@@ -48,7 +49,17 @@ const remove = (arr, v) => {
   const i = arr.indexOf(v);
   if (i >= 0) arr.splice(i, 1);
 };
-const front = lane => ['Ruined Village', 'River Crossing', 'Eastern Front'][lane];
+// Use a separate random stream for scenery so neither card draws nor Scout
+// intel changes. Take a fresh group of three for each battle in the series.
+function battleLocations(g) {
+  const battle=(g.campaign?.battle ?? 1)-1;
+  const perCycle=Math.floor(LOCATION_NAMES.length / LANES.length);
+  const cycle=Math.floor(battle / perCycle);
+  const start=(battle % perCycle)*LANES.length;
+  const scenery={rngState:seedValue('fronts:'+g.seed+':'+cycle)};
+  return shuffle(LOCATION_NAMES.map((_,i)=>i),scenery).slice(start,start+LANES.length);
+}
+const front = (g,lane) => LOCATION_NAMES[g.locations[lane]];
 const addFirst = (g, ...tasks) => g.todo.unshift(...tasks);
 
 function log(g, message, audience = null) {
@@ -104,7 +115,7 @@ function beginBattle(g, tactical) {
     }), g);
   });
   Object.assign(g, {
-    units, pile, hand:[[],[]], discard:[[],[]], unused:[0,0],
+    units, pile, hand:[[],[]], discard:[[],[]], unused:[0,0], locations:battleLocations(g),
     board:[[[],[],[]],[[],[],[]]], orders:[[],[]], played:[[],[]], delayed:[],
     blocked:[[0,0,0],[0,0,0]], blockStarts:[[0,0,0],[0,0,0]], supply:[0,0], extra:[0,0], spent:[0,0],
     committed:[false,false], todo:[], prompt:null, events:[], logs:[],
@@ -230,7 +241,7 @@ function move(g,s,u,to) {
   remove(g.board[s][l],u);
   g.board[s][to].push(u);
   effect(g,'move',s,to,u);
-  log(g,card(g,u).n+' moved to '+front(to)+'.');
+  log(g,card(g,u).n+' moved to '+front(g,to)+'.');
 }
 
 // Identical cards in hand can carry different Arms-Dealer bonuses. Show
@@ -241,7 +252,7 @@ function unitChoice(g,u,action,zone) {
   const label=d.n+' · '+strength+' power'+(action.kind==='discard' ? ' · '+d.c+' supply' : '');
   return {label:zone ? label+' · '+zone : label,id:d.id,action};
 }
-const laneChoice = (lane,action) => ({label:front(lane),lane,action});
+const laneChoice = (g,lane,action) => ({label:front(g,lane),lane,action});
 function ask(g,s,message,options,skip=false) {
   if (!options.length) return;
   const copies=new Map();
@@ -372,7 +383,7 @@ function ability(g,s,l,u) {
     case 'hellcat': for (const v of e) unit(g,v).bonus--; break;
     case 'saboteur': if (e.length<5) { remove(a,u); e.push(u); } break;
     case 'special': case 'para':
-      ask(g,s,'Choose a destination',destinations(g,s,l,id==='para').map(to=>laneChoice(to,{kind:'move',s,u,to})),id==='special');
+      ask(g,s,'Choose a destination',destinations(g,s,l,id==='para').map(to=>laneChoice(g,to,{kind:'move',s,u,to})),id==='special');
       break;
     case 'transport': addFirst(g,{kind:'transportPrompt',s,l,left:2}); break;
     case 'mine': chooseTarget(g,s,l,u,enemyType('A').filter(v=>played(1-s,'A',v))); break;
@@ -432,7 +443,7 @@ function ability(g,s,l,u) {
       if (g.blocked[1-s][l] < g.round) g.blockStarts[1-s][l]=g.round+1;
       g.blocked[1-s][l]=g.round+1;
       effect(g,'suppress',s,l,u);
-      log(g,front(l)+' closed to opposing deployments on turn '+(g.round+1)+'.');
+      log(g,front(g,l)+' closed to opposing deployments on turn '+(g.round+1)+'.');
       break;
   }
 }
@@ -503,7 +514,7 @@ function task(g,t) {
     case 'survivor':
       if (g.discard[s].includes(u)) {
         const lanes=LANES.filter(k=>canDeploy(g,s,u,k));
-        ask(g,s,'Deploy Lone Survivor',lanes.map(k=>laneChoice(k,{kind:'rescue',s,l:k,u,fromDiscard:true})));
+        ask(g,s,'Deploy Lone Survivor',lanes.map(k=>laneChoice(g,k,{kind:'rescue',s,l:k,u,fromDiscard:true})));
       }
       break;
     case 'rescue':
@@ -554,7 +565,7 @@ function task(g,t) {
       break;
     }
     case 'transportDest':
-      ask(g,s,'Choose a destination',destinations(g,s,l).map(to=>laneChoice(to,{kind:'transportMove',s,l,u,to,left:t.left})),true);
+      ask(g,s,'Choose a destination',destinations(g,s,l).map(to=>laneChoice(g,to,{kind:'transportMove',s,l,u,to,left:t.left})),true);
       break;
     case 'transportMove':
       move(g,s,u,t.to);
@@ -586,7 +597,7 @@ function task(g,t) {
       break;
     case 'dingo': {
       const lane=location(g,s,u);
-      if (lane>=0) ask(g,s,'Move Dingo before scoring?',destinations(g,s,lane).map(to=>laneChoice(to,{kind:'move',s,u,to})),true);
+      if (lane>=0) ask(g,s,'Move Dingo before scoring?',destinations(g,s,lane).map(to=>laneChoice(g,to,{kind:'move',s,u,to})),true);
       break;
     }
     case 'score': score(g); break;
@@ -674,6 +685,8 @@ function viewFor(g,s) {
   const c = g.campaign;
   return {
     seat:s,round:g.round,phase:g.phase,winner:g.winner,reason:g.reason,decks:g.decks.map(d => d.id || d),
+    locations:[...g.locations],
+    roster:starterCards(g.decks[s]).concat(c?.additions[s] || []),
     campaign:c ? {
       battle:c.battle,target:CAMPAIGN_WINS,wins:[...c.wins],lastWinner:c.lastWinner,
       deckSizes:g.decks.map((id,seat) => starterCards(id).length+c.additions[seat].length),

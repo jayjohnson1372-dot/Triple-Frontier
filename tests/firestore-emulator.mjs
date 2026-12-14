@@ -9,7 +9,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
-import { BUILD_TEMPLATES } from '../src/multiplayer/engine/catalog.js';
+import { BUILD_TEMPLATES, DECKS } from '../src/multiplayer/engine/catalog.js';
 
 const [, , jar, existingRules] = process.argv;
 assert.ok(jar, 'Supply the local path to the Firestore emulator JAR');
@@ -22,7 +22,8 @@ const root = 'match /databases/{database}/documents {';
 assert.ok(base.includes(root), 'Missing Firestore database match in base rules');
 const dir = await mkdtemp(join(tmpdir(), 'tf-emulator-'));
 const rulesFile = join(dir, 'test.rules');
-await writeFile(rulesFile, base.replace(root, () => root + '\n' + block));
+// An already merged rules file should be tested exactly as it will be deployed.
+await writeFile(rulesFile, base.includes('function tf2Deck(s) {') ? base : base.replace(root, () => root + '\n' + block));
 const server = createServer().listen(0, '127.0.0.1');
 await once(server, 'listening');
 const { port } = server.address();
@@ -102,7 +103,7 @@ async function verifyDecks() {
 
 }
 
-async function verifyMatch(roomId, mode) {
+async function verifyMatch(roomId, mode, preset) {
   const room = 'threeFrontsV2Rooms/' + roomId;
   const lobby = 'threeFrontsV2Lobbies/' + roomId;
   const change = data => write(room, data, ['updatedAt'], true);
@@ -117,13 +118,13 @@ async function verifyMatch(roomId, mode) {
     lock('host')
   ];
   if (mode === 'duel') {
-    await commit('host', create('vanguard'));
+    if (preset === 'vanguard') await commit('host', create('reserves'), 403);
+    await commit('host', create(preset));
     const cancel = [change({ status: 'cancelled', revision: 1 }),
       { delete: docs + '/' + lobby }, patch(player('host'), { activeRoom: '' })];
-    await commit('guest', cancel, 403);
+    if (preset === 'vanguard') await commit('guest', cancel, 403);
     await commit('host', cancel);
     await read('guest', lobby, 404);
-    console.log('Passed premade duel creation and host-only cancellation');
     return;
   }
   await commit('host', create({ ...decks[0], cards: decks[1].cards }), 403);
@@ -172,7 +173,11 @@ try {
     await wait(100);
   }
   await verifyDecks();
-  await verifyMatch('TF23455', 'duel');
+  assert.equal(new Set(DECKS.map(d => d.id)).size, 12);
+  for (const [i, deck] of DECKS.entries()) {
+    await verifyMatch('TF2345' + 'ABCDEFGHJKLMNPQRSTUVWXYZ'[i], 'duel', deck.id);
+  }
+  console.log('Passed all 12 premade duels, builder-only ID rejection and host-only cancellation');
   await verifyMatch('TF23456', 'campaign');
 } catch (error) {
   console.error(logs);
