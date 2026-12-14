@@ -1,6 +1,8 @@
 # Triple Frontier online
 
-Jay Johnson's campaign and the online game ship from this repository. The [Cat’N Mice lobby](https://catnmice.com/lobby/lobby.html) checks the release marker in `public/triple-frontier.json`. It opens the previous release until it can see the new site. The game does not load art, rules or code from Truth.
+Jay Johnson's campaign and the online game ship from this repository. The [Cat’N Mice lobby](https://catnmice.com/lobby/lobby.html) opens the corresponding game mode directly on Jay’s GitHub Pages site. The game does not load art, rules or code from Truth.
+
+Online battles use the campaign’s card faces, backs, location sheets, battlefield layout, supply crate and animations. Both players see the same three locations. The Intel menu contains the battle record, sound, full screen and surrender controls.
 
 ## Releases
 
@@ -26,8 +28,8 @@ A new match uses the current rules. Finish active series before changing game me
 ## Play and saves
 
 - The solo campaign follows Jay's 16 operations, enemy tiers, map and depot. The game saves checkpoints between operations on the current browser. An interrupted battle restarts from its preceding checkpoint.
-- Multiplayer has six preset decks, seven-turn Duels and first-to-five Campaigns. Between battles both commanders draft one of three cards. Elo changes once at the end of the match or on surrender. Online removals last for that battle.
-- A starting deck has 16 cards, at most two copies of a card and a maximum deck value of 36. The editor has the six presets plus Reserve Command and Sky Patrol. Search for published decks or edit your own under **My decks**. Seats keep a copy of the selected roster.
+- Multiplayer has 12 preset decks, seven-turn Duels and first-to-five Campaigns. Between battles both commanders draft one of three cards. Elo changes once at the end of the match or on surrender. Online removals last for that battle.
+- A starting deck has 16 cards, at most two copies of a card and a maximum deck value of 36. The editor has the 12 presets plus Reserve Command and Sky Patrol. In the lobby, choose **Prebuilt** for starter strategies or **Public Decks** to search by deck name and equip a published roster. Select **View deck** to see the cards in the equipped deck. Edit your own under **My decks** in the deckbuilder. Seats keep a copy of the selected roster.
 - **Classic decks** reads the previous public collection. Choose **Build a copy** and **Publish & equip** to use one in the new game. The original stays intact. Different web origins have separate guest accounts, private drafts and browser saves. Old ratings and active games stay with the original release. The two rulesets cannot play each other.
 
 ## Firebase and tests

@@ -33,13 +33,42 @@ test('each deck price matches Firestore and has an explanation in the builder', 
   }
 });
 
-test('the six room presets and builder templates are legal', () => {
-  assert.deepEqual(DECKS.map(d => d.id), ['vanguard', 'airwing', 'armored', 'raiders', 'siege', 'signals']);
+test('all twelve room presets and the two extra builder templates are legal', () => {
+  assert.deepEqual(DECKS.map(d => d.id), [
+    'vanguard', 'airwing', 'armored', 'raiders', 'siege', 'signals',
+    'aftershock', 'blackwatch', 'salvage', 'highflight', 'windfall', 'ironclad',
+  ]);
+  assert.equal(new Set(DECKS.map(d => [...d.cards].sort().join(' '))).size, DECKS.length);
   assert.equal(new Set(BUILD_TEMPLATES.map(d => d.id)).size, BUILD_TEMPLATES.length);
-  assert.ok(BUILD_TEMPLATES.length >= 8);
+  assert.ok(BUILD_TEMPLATES.length >= DECKS.length + 2);
+  for (const deck of DECKS) {
+    assert.ok(BUILD_TEMPLATES.includes(deck), deck.id);
+    assert.ok(deck.description.trim(), deck.id);
+  }
   for (const template of BUILD_TEMPLATES) {
     assert.equal(customDeckProblem(template.cards), '', template.name);
   }
+});
+
+test('Firestore allows the same preset IDs as the match engine', () => {
+  const rules = readFileSync(new URL('../firestore.threefronts.rules', import.meta.url), 'utf8');
+  const allowed = rules.match(/function tf2Deck\(s\)\s*\{[^}]*?s in \[([^\]]+)\]/);
+  assert.ok(allowed, 'Missing room preset list');
+  const ids = [...allowed[1].matchAll(/'([^']+)'/g)].map(match => match[1]);
+  assert.deepEqual(ids.sort(), DECKS.map(d => d.id).sort());
+});
+
+test('expansion decks have cheap openings and cover every new ability', () => {
+  const expansion = DECKS.slice(6);
+  for (const deck of expansion) {
+    assert.ok(deck.cards.filter(id => CARDS[id].c <= 1).length >= 4, deck.id);
+  }
+  const pool = new Set(expansion.flatMap(d => d.cards));
+  for (const id of [
+    'fieldcommander', 'chief', 'armsdealer', 'airstriker', 'squadleader', 'valor',
+    'agitator', 'searchparty', 'survivor', 'shadow', 'basterds', 'easycompany',
+    'littleman', 'twinster', 'pathrazer', 'dogfighter', 'salvado', 'raptor', 'airchief', 'presser',
+  ]) assert.ok(pool.has(id), id);
 });
 
 test('new rosters enforce the point, size and copy limits while legacy snapshots still replay', () => {

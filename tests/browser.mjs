@@ -2,7 +2,10 @@
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { strict as assert } from 'node:assert';
-import { CARDS } from '../src/multiplayer/engine/catalog.js';
+import { CARDS, DECKS } from '../src/multiplayer/engine/catalog.js';
+
+const ironclad = DECKS.find(deck => deck.id === 'ironclad');
+assert.equal(DECKS.length,12);
 
 const server = await preview({ preview: { host:'127.0.0.1', port:4173, strictPort:true } });
 const browser = await chromium.launch({channel:'chrome'});
@@ -18,8 +21,16 @@ try {
     await page.goto(url+'?solo=1', {waitUntil:'domcontentloaded'});
     const menu = title => page.getByRole('button',{name:title, exact:true});
     await menu('Multiplayer').click();
-    await page.locator('.tf-deck').first().waitFor();
-    assert.equal(await page.locator('.tf-deck').count(),6);
+    const presets = page.locator('.dp-deck');
+    await presets.first().waitFor();
+    assert.equal(await presets.count(),DECKS.length);
+    const titles = await presets.allTextContents();
+    for (const deck of DECKS) assert.ok(titles.some(title => title.includes(deck.name)),deck.name);
+    await page.locator('[data-tfon=deck-tab][data-key=public]').click();
+    await page.locator('[data-tf-input=deck-search]').waitFor();
+    await page.locator('[data-tfon=deck-tab][data-key=prebuilt]').click();
+    await presets.filter({hasText:ironclad.name}).click();
+    await page.locator('.dp-summary h2').filter({hasText:ironclad.name}).waitFor();
     await menu('Main menu').click();
     await menu('Deckbuilder').click();
     await page.locator('.tf-studio[open]').waitFor();
@@ -36,8 +47,9 @@ try {
     await menu('Main menu').click();
     await page.goto(url+'?online=1', {waitUntil:'domcontentloaded'});
     await page.locator('[data-tfon=mode][data-key=campaign]').click();
+    await page.locator('.dp-summary h2').filter({hasText:ironclad.name}).waitFor();
     await page.locator('[data-tfon=deck-info]').click();
-    await page.locator('.tf-dialog').waitFor();
+    await page.locator('.tf-dialog').filter({hasText:ironclad.name}).waitFor();
     await page.keyboard.press('Escape');
     await page.locator('.tf-dialog').waitFor({state:'hidden'});
     await menu('Main menu').click();

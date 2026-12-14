@@ -1,0 +1,86 @@
+.ranked-game {
+  width:100%; height:100dvh; min-width:0; display:grid; grid-template-rows:auto minmax(0,1fr);
+  background:#282722; color:#f1deb8; padding-inline:env(safe-area-inset-left) env(safe-area-inset-right);
+}
+.ranked-strip {
+  display:flex; align-items:center; gap:clamp(5px,1.3vw,16px); padding:4px 7px;
+  background:linear-gradient(#34362c,#20221d); border-bottom:1px solid #8f7954;
+  font:700 clamp(12px,1.1vw,16px)/1.15 Arial,sans-serif; min-width:0;
+}
+.ranked-strip strong {overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:#f0dbb3}
+.ranked-strip .btn {min-height:32px; padding:4px 12px; font-size:15px; flex:none}
+.ranked-message {margin-left:auto; color:#ffe9ba; text-align:right; flex-shrink:0}
+.ranked-score {color:#edd29a; white-space:nowrap; font-variant-numeric:tabular-nums}
+.ranked-game main.warboard.ranked-warboard {height:100%; min-height:0; position:relative}
+.ranked-warboard .wb-front {position:relative; isolation:isolate}
+.ranked-fx {position:absolute; inset:0; z-index:4; overflow:hidden; pointer-events:none}
+.ranked-warboard .ranked-inspect {position:absolute; inset:0; width:100%; height:100%; background:none; border:0; padding:0; cursor:zoom-in}
+.ranked-warboard .ranked-inspect:focus-visible {outline:3px solid #ffde97; outline-offset:-4px}
+.ranked-warboard .wb-terrain :is(.terrain-control,.resolve-caption,.front-stamp) {pointer-events:none}
+.ranked-warboard .wb-terrain .resolve-caption {z-index:3; max-width:100%}
+.ranked-warboard .wb-terrain .resolve-ability {white-space:normal; text-align:center; letter-spacing:normal}
+.ranked-warboard .wb-zone.can-deploy {cursor:pointer}
+.ranked-warboard .wb-place:enabled {height:24px; background:#425333; border:1px solid #cfb980; color:#fff0c8}
+.ranked-warboard .wb-zone.ally.can-deploy {padding-bottom:27px}
+.ranked-warboard .battle-actions .wb-deploy {font-size:clamp(14px,1.85vw,29px); padding-inline:1px}
+.ranked-warboard .battle-actions button:disabled {filter:saturate(.45); opacity:.7}
+.ranked-warboard .review-summary span {display:block; margin-block:3px}
+.tf-online.tf-battle-overlay {position:fixed; inset:0; z-index:100; pointer-events:none; display:block; background:transparent; padding:0}
+.tf-online.tf-battle-overlay::before {display:none}
+.tf-online.tf-battle-overlay :is(.tf-overlay,.tf-notice) {pointer-events:auto}
+.tf-online.tf-battle-overlay .tf-notice {position:relative; z-index:9}
+.tf-online.tf-battle-overlay .tf-overlay {background:#100e09a8; grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.tf-online.tf-battle-overlay :is(.tf-prompt,.tf-dialog) {
+  grid-area:1/1; width:min(600px,100%); max-height:100%; overflow:auto; overscroll-behavior:contain;
+  background:var(--paper); border:12px solid transparent; color:#2c2115; border-radius:0;
+  border-image:url('../assets/img/campaign/weathered-paper.png') 115 fill / 12px / 0 stretch;
+  font-family:Georgia,serif; font-size:16px; padding:clamp(8px,2vw,20px); box-shadow:0 15px 58px #0008;
+}
+.tf-online.tf-battle-overlay :is(.tf-prompt,.tf-dialog) :is(h2,h3,p) {color:#332319}
+.tf-online.tf-battle-overlay :is(.tf-prompt,.tf-dialog) h2 {font-family:var(--military); letter-spacing:1px}
+.tf-online.tf-battle-overlay .tf-intel-grid {margin-top:12px}
+.tf-online.tf-battle-overlay .tf-log li {border-bottom-color:#6c55384a}
+.tf-online.tf-battle-overlay :is(.tf-front-detail,.tf-intel-grid>div,.tf-reinforcements) {background:#4a321112; padding:8px; margin-block:5px; border-color:#7d6443}
+.tf-online.tf-battle-overlay .tf-garrison-actions strong {color:#342412}
+@media(max-width:700px){
+  .ranked-strip {font-size:11px; min-height:41px; gap:6px; padding:3px 4px}
+  .ranked-strip .btn {font-size:12px; padding:4px 7px; letter-spacing:0}
+  .ranked-score>span {display:none}
+  .ranked-message {max-width:27%; white-space:normal}
+  .ranked-game main.ranked-warboard {padding:3px!important; gap:3px!important; grid-template-rows:13dvh minmax(0,1fr) 18dvh!important}
+  .ranked-warboard .wb-fronts {gap:3px}
+  .ranked-warboard .wb-zone {padding:2px 2px 26px}
+  .ranked-warboard .wb-zone.ally {padding-bottom:46px}
+  .ranked-warboard .wb-zone.ally.can-deploy {padding-bottom:50px}
+  .ranked-warboard .wb-power {top:auto; bottom:4px; right:50%; transform:translateX(50%); font-size:20px}
+  .ranked-warboard .can-deploy .wb-power {bottom:29px}
+  .ranked-warboard .wb-front {grid-template-rows:1fr clamp(52px,18vw,95px) 1fr}
+  .ranked-warboard .wb-slots {gap:2px}
+  .ranked-warboard .wb-slots .slot {width:100%; height:auto; max-height:100%}
+  .ranked-warboard .wb-place span {display:none}
+  .ranked-warboard .wb-place {font-size:8px!important; left:1px; right:1px}
+  .ranked-warboard .wb-terrain .terrain-control {font-size:8px; letter-spacing:0; padding:2px}
+  .ranked-warboard .battle-status .turn-plate {padding:3px 0; font-size:13px!important; letter-spacing:0}
+  .ranked-warboard .wb-terrain .resolve-ability {display:none}
+  .ranked-warboard .wb-terrain .resolve-caption b {font-size:11px}
+}
+@media(max-height:540px){
+  .ranked-strip {min-height:0; padding-block:2px; font-size:12px}
+  .ranked-strip .btn {min-height:26px; padding-block:1px; font-size:13px}
+  .ranked-game main.ranked-warboard {grid-template-rows:16dvh minmax(0,1fr) 22dvh!important; gap:3px!important; padding:3px!important}
+  .ranked-warboard .wb-front {grid-template-rows:minmax(0,1fr) 12dvh minmax(0,1fr)}
+  .ranked-warboard .wb-zone {padding:1px 23px 1px 1px}
+  .ranked-warboard .wb-zone.ally,.ranked-warboard .wb-zone.ally.can-deploy {padding-bottom:19px}
+  .ranked-warboard .wb-zone .wb-power {right:2px; top:50%; bottom:auto; transform:translateY(-50%); font-size:18px}
+  .ranked-warboard .wb-place:enabled {height:18px; bottom:0}
+  .ranked-warboard .battle-status .turn-plate {padding:0; font-size:12px!important; letter-spacing:0; border-width:3px!important}
+  .ranked-warboard .supply-art small {font-size:8px}
+  .ranked-warboard .supply-art b {font-size:19px}
+  .ranked-warboard .battle-actions {gap:3px}
+  .ranked-warboard .battle-actions .wb-deploy,.ranked-warboard .battle-actions .btn {min-height:27px; padding-block:2px; letter-spacing:0}
+  .ranked-warboard .battle-piles .battle-pile {width:100%; padding:1px; height:23%; gap:0}
+  .ranked-warboard .battle-pile .pile-caption {font-size:8px}
+  .ranked-warboard .review-summary {display:flex; gap:5px; align-items:center; font-size:11px; padding:3px!important}
+  .ranked-warboard .review-summary h2 {font-size:17px}
+  .ranked-warboard .wb-terrain .resolve-ability {display:none}
+}

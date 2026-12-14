@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {D} from '../src/data.js';
 import {createGame, applyAction, viewFor} from '../src/multiplayer/engine/index.js';
+import {LOCATION_NAMES} from '../src/multiplayer/engine/locations.js';
 
 // Import the actual campaign rules. Only browser dependencies are substituted.
 const mocks = new Map([
@@ -16,6 +17,12 @@ const hooks = registerHooks({
   }
 });
 const solo = await import('../src/engine.js').finally(()=>hooks.deregister());
+
+test('online location names and tile indices match the campaign terrain sheets',()=>{
+  assert.deepEqual(LOCATION_NAMES,solo.locationPool.map(([name])=>name));
+  assert.equal(new Set(LOCATION_NAMES).size,36);
+  for(const [i,entry] of solo.locationPool.entries()) assert.equal(entry[2],i%12);
+});
 
 // Keep the enemy's queued plays passive and its discard options identical so
 // we compare rule outcomes independently of the campaign AI's preferences.

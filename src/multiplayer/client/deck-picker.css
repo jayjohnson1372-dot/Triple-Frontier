@@ -1,0 +1,326 @@
+/* The active deck stays in view above either collection. */
+.tf-online .dp-library {
+  --dp-ink: #2d2b1e;
+  --dp-rule: #92764f80;
+  --dp-strip: var(--tf-bridge, none);
+  container: deck-picker / inline-size;
+  min-width: 0;
+  padding: 0;
+  color: var(--dp-ink);
+  background:
+    repeating-linear-gradient(2deg, #64330506 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 40% 35%, #f3e8c7, #d6c19b);
+  border: 1px solid #b0996e;
+  border-radius: 8px;
+  box-shadow: 0 5px 16px #0c0c0980, inset 0 0 0 3px #fff8d833;
+}
+.tf-online .dp-library:has(.dp-deck[data-kind="F"][aria-pressed="true"]) { --dp-strip: var(--tf-airfield, none); }
+.tf-online .dp-library:has(.dp-deck[data-kind="G"][aria-pressed="true"]) { --dp-strip: var(--tf-village, none); }
+.tf-online .dp-feature {
+  display: grid;
+  grid-template-columns: 155px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 19px 14px 14px;
+  border-radius: 7px 7px 0 0;
+  border-bottom: 4px double #ac9059;
+  color: #f9f1da;
+  background:
+    linear-gradient(95deg, #16201955, #17281fec 26%, #1b3027e8 64%, #16201a90),
+    var(--dp-strip) center 42% / cover, #253229;
+}
+.tf-online .dp-fan {
+  --dp-card: 61px;
+  display: grid;
+  place-items: center;
+  padding-block: 4px;
+  isolation: isolate;
+}
+.tf-online .dp-fan img {
+  grid-area: 1 / 1;
+  display: block;
+  width: var(--dp-card);
+  aspect-ratio: 5 / 7;
+  object-fit: contain;
+  border-radius: 8%;
+  filter: drop-shadow(1px 4px 4px #0f1008bc);
+  transform-origin: 50% 95%;
+}
+.tf-online .dp-fan img:first-child:not(:only-child) { transform: translate(-42%, 4%) rotate(-13deg); }
+.tf-online .dp-fan img:last-child:not(:only-child) { transform: translate(42%, 4%) rotate(13deg); }
+.tf-online .dp-fan img:nth-child(2) { z-index: 1; transform: translateY(-4%); }
+.tf-online .dp-summary { min-width: 0; overflow-wrap: anywhere; }
+.tf-online .dp-summary small {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: bold 11px/1.2 'Courier New', monospace;
+  color: #ffe0a1;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.tf-online .dp-summary small::before {
+  content: "";
+  width: 15px;
+  height: 15px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 36%, 100% 36%, 69% 59%, 81% 96%, 50% 74%, 19% 96%, 31% 59%, 0 36%, 38% 36%);
+}
+.tf-online .dp-summary h2 {
+  color: #fff3cf;
+  font: bold clamp(22px, 3.1cqi, 34px)/1.09 Georgia, serif;
+  letter-spacing: -.025em;
+  margin: 3px 0 6px;
+  text-shadow: 1px 2px 4px #17160f;
+}
+.tf-online .dp-summary p { max-width: 66ch; font-size: 14px; line-height: 1.35; color: #f5f3e8; }
+.tf-online .dp-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.tf-online .dp-actions .tf-btn {
+  min-height: 44px;
+  border-color: #e6d4a8a3;
+  background: #1c2a23ef;
+  box-shadow: 0 2px 3px #0a0e0b52;
+}
+.tf-online .dp-actions .tf-primary {
+  background: linear-gradient(#f7dca4, #dfb976);
+  color: #26291d;
+  border-color: #f6db9e;
+}
+.tf-online .dp-actions .tf-primary::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  background: linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,
+              linear-gradient(currentColor 0 0) center / 2px 100% no-repeat;
+}
+.tf-online .dp-toolbar {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 14px;
+  padding-top: 10px;
+  border-bottom: 1px solid var(--dp-rule);
+}
+.tf-online .dp-tabs { display: flex; gap: 6px; }
+.tf-online .dp-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 7px 16px;
+  background: #82633919;
+  border: 1px solid #886c423d;
+  border-bottom: 0;
+  border-radius: 5px 5px 0 0;
+  color: #51412c;
+  font: bold 14px/1.2 Arial, sans-serif;
+  cursor: pointer;
+}
+.tf-online .dp-library .dp-tabs button[aria-pressed="true"] {
+  background: #2a4236;
+  color: #fff3d7;
+  box-shadow: inset 0 3px #c99344;
+}
+.tf-online .dp-tabs button span {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font-size: 11px;
+}
+/* Stacked cards and a globe, drawn in the tab's ink. */
+.tf-online .dp-tabs button::before {
+  content: "";
+  width: 11px;
+  height: 14px;
+  border: 1.5px solid;
+  border-radius: 2px;
+  box-shadow: -3px 3px 0 -1px currentColor;
+  transform: rotate(8deg);
+}
+.tf-online .dp-tabs button:nth-child(2)::before {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  box-shadow: none;
+  transform: none;
+  background: linear-gradient(currentColor 0 0) center / 100% 1px no-repeat,
+              radial-gradient(ellipse 29% 56% at center, transparent 67%, currentColor 72% 90%, transparent 95%);
+}
+.tf-online .dp-toolbar .dp-search {
+  position: relative;
+  width: min(40%, 320px);
+  margin-bottom: 6px;
+}
+.tf-online .dp-search input {
+  min-width: 0;
+  padding-left: 36px;
+  background: #fff7df;
+  border: 1px solid #9e835b;
+  color: var(--dp-ink);
+  box-shadow: inset 1px 2px 3px #3928141c;
+}
+.tf-online .dp-search input::placeholder { color: #736450; }
+.tf-online .dp-search::before, .tf-online .dp-search::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  color: #6b593e;
+}
+.tf-online .dp-search::before {
+  left: 12px;
+  bottom: 16px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid;
+  border-radius: 50%;
+}
+.tf-online .dp-search::after {
+  left: 22px;
+  bottom: 14px;
+  width: 8px;
+  height: 2px;
+  transform: rotate(45deg);
+  background: currentColor;
+}
+
+/* Only this shelf scrolls on a long list. Keep the room controls reachable. */
+.tf-online .dp-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-content: start;
+  gap: 9px;
+  margin: 7px 9px 9px;
+  padding: 5px;
+  max-height: clamp(200px, 43dvh, 325px);
+  overflow-y: auto;
+  scrollbar-color: #8b7048 #b1956036;
+  scrollbar-width: thin;
+}
+.tf-online .dp-library .dp-deck {
+  --dp-color: #60613a;
+  position: relative;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 7px 18px 7px 9px;
+  border: 1px solid #a58a5e;
+  border-left: 4px solid var(--dp-color);
+  border-radius: 4px;
+  background: linear-gradient(116deg, #fdf5dc, #ecdbb6);
+  color: var(--dp-ink);
+  box-shadow: 0 2px 2px #55351928, inset 0 0 0 2px #fff9e97d;
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-block: 8px;
+}
+.tf-online .dp-library .dp-deck[data-kind="F"] { --dp-color: #3d6070; }
+.tf-online .dp-library .dp-deck[data-kind="A"] { --dp-color: #904f35; }
+.tf-online .dp-art { position: relative; display: block; width: 100%; aspect-ratio: 5 / 7; }
+.tf-online .dp-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 9%;
+  transform: rotate(-4deg);
+  filter: drop-shadow(1px 2px 1px #2d1e1066);
+}
+.tf-online .dp-copy { min-width: 0; overflow-wrap: anywhere; }
+.tf-online .dp-copy strong { display: block; font: bold 17px/1.09 Georgia,serif; letter-spacing: -.025em; }
+.tf-online .dp-copy small {
+  display: block;
+  margin-top: 5px;
+  font: 600 12px/1.25 Arial, sans-serif;
+  color: #645539;
+}
+.tf-online .dp-library .dp-deck[aria-pressed="true"] {
+  color: #fff6dc;
+  border-color: #334437;
+  background: linear-gradient(125deg, #3b5340, #20372e);
+  box-shadow: 0 2px 3px #49351455, inset 0 0 0 2px #eac475;
+}
+.tf-online .dp-deck[aria-pressed="true"] small { color: #ffe1a0; }
+.tf-online .dp-deck[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 6px;
+  width: 11px;
+  height: 6px;
+  transform: rotate(-45deg);
+  border: solid #ffda83;
+  border-width: 0 0 3px 3px;
+}
+.tf-online .dp-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 12px;
+  text-align: center;
+  color: #534124;
+}
+.tf-online .dp-message:empty { display: none; }
+.tf-online .dp-message .tf-btn { min-height: 44px; }
+.tf-online .dp-message :is(.tf-muted, small) { color: inherit; }
+.tf-online .dp-library .dp-deck:disabled { opacity: .65; cursor: not-allowed; }
+.tf-online .dp-grid .dp-message { grid-column: 1 / -1; padding: 12px; }
+.tf-online .dp-library :is(.dp-deck, .dp-tabs button, .dp-search input):focus-visible {
+  outline: 3px solid #71330e;
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .tf-online .dp-library .dp-tabs button:not([aria-pressed="true"]):hover,
+  .tf-online .dp-library .dp-deck:not([aria-pressed="true"]):enabled:hover {
+    background: #fff7dd;
+    border-color: #806038;
+    color: #3f2e17;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .tf-online .dp-art img { transition: transform .16s ease-out; }
+  .tf-online .dp-deck:enabled:hover .dp-art img { transform: rotate(0) scale(1.08); }
+}
+@container deck-picker (max-width: 940px) {
+  .tf-online .dp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tf-online .dp-feature { grid-template-columns: 125px minmax(0,1fr) minmax(110px, 170px); gap: 12px; }
+  .tf-online .dp-fan { --dp-card: 50px; }
+  .tf-online .dp-actions { flex-direction: column; gap: 5px; }
+}
+@container deck-picker (max-width: 710px) {
+  .tf-online .dp-feature { grid-template-columns: 102px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  .tf-online .dp-fan { --dp-card: 41px; }
+  .tf-online .dp-summary p { font-size: 13px; }
+  .tf-online .dp-actions { grid-column: 1 / -1; flex-direction: row; }
+  .tf-online .dp-actions .tf-btn { flex: 1 1 0; padding: 6px; font-size: 13px; }
+  .tf-online .dp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tf-online .dp-tabs button { padding-inline: 10px; }
+}
+@container deck-picker (max-width: 530px) {
+  .tf-online .dp-toolbar { margin-inline: 9px; flex-direction: column; gap: 8px; }
+  .tf-online .dp-tabs, .tf-online .dp-toolbar .dp-search { width: 100%; }
+  .tf-online .dp-tabs button { flex: 1; font-size: 13px; padding-inline: 5px; }
+  .tf-online .dp-grid { gap: 6px; margin: 4px; max-height: clamp(196px, 40dvh, 328px); }
+  .tf-online .dp-library .dp-deck { grid-template-columns: 34px minmax(0,1fr); padding: 6px; gap: 6px; min-height: 74px; }
+  .tf-online .dp-copy strong { font-size: 14px; }
+  .tf-online .dp-copy small { font-size: 11px; margin-top: 4px; }
+  .tf-online .dp-deck[aria-pressed="true"]::after {
+    inset: auto auto 4px 4px;
+    width: 10px;
+    height: 5px;
+    background: #254231;
+    box-shadow: 0 0 0 2px #254231;
+  }
+}
+@container deck-picker (max-width: 355px) {
+  .tf-online .dp-feature { grid-template-columns: 76px minmax(0, 1fr); padding: 9px; }
+  .tf-online .dp-fan { --dp-card: 31px; }
+  .tf-online .dp-grid { grid-template-columns: 1fr; }
+}

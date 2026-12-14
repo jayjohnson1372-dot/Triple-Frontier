@@ -1,24 +1,24 @@
 /* Multiplayer front effects only. */
-.tf-online [data-battle-terrain] {
+:is(.tf-online,.ranked-warboard) [data-battle-terrain] {
   --battle-control: #c0ad7e;
   --battle-control-shadow: #34291c;
   --battle-card-entry: 18px;
 }
 
-.tf-online [data-battle-control="friendly"] {
+:is(.tf-online,.ranked-warboard) [data-battle-control="friendly"] {
   --battle-control: #b9d39d;
   --battle-control-shadow: #33452a;
   --battle-previous-control: #edac89;
 }
 
-.tf-online [data-battle-control="hostile"] {
+:is(.tf-online,.ranked-warboard) [data-battle-control="hostile"] {
   --battle-control: #edac89;
   --battle-control-shadow: #692f28;
   --battle-previous-control: #b9d39d;
 }
 
-.tf-online .battle-atmosphere,
-.tf-online .battle-scars {
+:is(.tf-online,.ranked-warboard) .battle-atmosphere,
+:is(.tf-online,.ranked-warboard) .battle-scars {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -26,25 +26,25 @@
   pointer-events: none;
 }
 
-.tf-online .battle-atmosphere::before,
-.tf-online .battle-atmosphere::after {
+:is(.tf-online,.ranked-warboard) .battle-atmosphere::before,
+:is(.tf-online,.ranked-warboard) .battle-atmosphere::after {
   content: "";
   position: absolute;
 }
 
-.tf-online .battle-atmosphere::before {
+:is(.tf-online,.ranked-warboard) .battle-atmosphere::before {
   inset: 22% -18% 15%;
   background: var(--battle-atmosphere-art);
   animation: battle-drift var(--battle-drift-time, 24s) ease-in-out infinite alternate;
 }
 
-.tf-online .battle-atmosphere::after {
+:is(.tf-online,.ranked-warboard) .battle-atmosphere::after {
   inset: 0;
   box-shadow: inset 0 2px var(--battle-control), inset 0 5px #211b1666;
   opacity: .6;
 }
 
-.tf-online [data-battle-terrain="village"] {
+:is(.tf-online,.ranked-warboard) [data-battle-terrain="village"] {
   --battle-atmosphere-art:
     radial-gradient(ellipse at 74% 42%, #c9b8a447, transparent 29%),
     radial-gradient(ellipse at 31% 69%, #9c897c3b, transparent 31%),
@@ -52,7 +52,7 @@
   --battle-drift-time: 28s;
 }
 
-.tf-online [data-battle-terrain="bridge"] {
+:is(.tf-online,.ranked-warboard) [data-battle-terrain="bridge"] {
   --battle-atmosphere-art:
     radial-gradient(ellipse 40% 13% at 30% 55%, #d8ece65c, transparent),
     radial-gradient(ellipse 42% 15% at 75% 62%, #c4dfdb57, transparent),
@@ -60,7 +60,7 @@
   --battle-drift-time: 22s;
 }
 
-.tf-online [data-battle-terrain="airfield"] {
+:is(.tf-online,.ranked-warboard) [data-battle-terrain="airfield"] {
   --battle-atmosphere-art:
     radial-gradient(ellipse at 30% 67%, #dbc59b4a, transparent 33%),
     radial-gradient(ellipse at 80% 44%, #e7d5ad38, transparent 31%),
@@ -68,16 +68,16 @@
   --battle-drift-time: 19s;
 }
 
-.tf-online .tf-front[data-battle-terrain] > :is(.tf-lane-header, .tf-forces, .tf-front-score, .tf-lane-foot) {
+:is(.tf-online,.ranked-warboard) .tf-front[data-battle-terrain] > :is(.tf-lane-header, .tf-forces, .tf-front-score, .tf-lane-foot) {
   z-index: 2;
 }
 
-.tf-online [data-battle-control] .tf-control {
+:is(.tf-online,.ranked-warboard) [data-battle-control] .tf-control {
   color: var(--battle-control);
   box-shadow: inset 0 -2px var(--battle-control-shadow), 0 1px 4px #160f0b78;
 }
 
-.tf-online .tf-control .battle-banner {
+:is(.tf-online,.ranked-warboard) .tf-control .battle-banner {
   display: inline-block;
   position: relative;
   flex: none;
@@ -89,8 +89,8 @@
   pointer-events: none;
 }
 
-.tf-online .battle-banner::before,
-.tf-online .battle-banner::after {
+:is(.tf-online,.ranked-warboard) .battle-banner::before,
+:is(.tf-online,.ranked-warboard) .battle-banner::after {
   content: "";
   position: absolute;
   inset: 0 0 42% 2px;
@@ -98,23 +98,23 @@
   clip-path: polygon(0 0, 100% 14%, 79% 46%, 100% 78%, 0 100%);
 }
 
-.tf-online .battle-banner::after {
+:is(.tf-online,.ranked-warboard) .battle-banner::after {
   display: none;
   background: var(--battle-previous-control);
 }
 
-.tf-online [data-battle-control="contested"] .battle-banner { display: none; }
+:is(.tf-online,.ranked-warboard) [data-battle-control="contested"] .battle-banner { display: none; }
 
-.tf-online .battle-capture .battle-banner::before {
+:is(.tf-online,.ranked-warboard) .battle-capture .battle-banner::before {
   animation: battle-pennant-up 560ms ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online .battle-capture .battle-banner::after {
+:is(.tf-online,.ranked-warboard) .battle-capture .battle-banner::after {
   display: block;
   animation: battle-pennant-down 250ms ease-in var(--beat-delay, 0ms) both;
 }
 
-.tf-online .battle-scar {
+:is(.tf-online,.ranked-warboard) .battle-scar {
   --scar-width: 32%;
   position: absolute;
   left: var(--x, 50%);
@@ -128,7 +128,7 @@
   transform: translate(-50%, -50%) rotate(var(--scar-rotation, -14deg));
 }
 
-.tf-online .battle-scar::before {
+:is(.tf-online,.ranked-warboard) .battle-scar::before {
   content: "";
   position: absolute;
   inset: 17% 16% 16%;
@@ -137,19 +137,19 @@
     73% 66%, 56% 56%, 42% 78%, 33% 60%, 23% 55%);
 }
 
-.tf-online .battle-scar-heavy {
+:is(.tf-online,.ranked-warboard) .battle-scar-heavy {
   --scar-width: 42%;
   aspect-ratio: 1.9;
 }
 
-.tf-online .battle-scar-heavy::before {
+:is(.tf-online,.ranked-warboard) .battle-scar-heavy::before {
   inset: 22% 12%;
   background: repeating-linear-gradient(138deg, #302321 0 7px, #aa8a647d 8px 9px, #503d32 10px 14px);
   clip-path: polygon(0 67%, 10% 53%, 22% 58%, 34% 20%, 46% 34%, 53% 63%, 67% 49%, 82% 55%,
     85% 32%, 100% 54%, 92% 70%, 79% 73%, 61% 83%, 42% 78%, 40% 53%, 28% 76%, 13% 84%);
 }
 
-.tf-online .battle-scar-hot::after {
+:is(.tf-online,.ranked-warboard) .battle-scar-hot::after {
   content: "";
   position: absolute;
   left: 14%;
@@ -164,7 +164,7 @@
   animation: battle-smoke 2.4s ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online .battle-beat {
+:is(.tf-online,.ranked-warboard) .battle-beat {
   --beat-size: clamp(34px, 30%, 104px);
   --beat-core: #fff0b7;
   --beat-color: #efaa59;
@@ -182,31 +182,31 @@
   animation: battle-impact var(--beat-time) ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online .battle-beat::before,
-.tf-online .battle-beat::after,
-.tf-online .battle-beat > i {
+:is(.tf-online,.ranked-warboard) .battle-beat::before,
+:is(.tf-online,.ranked-warboard) .battle-beat::after,
+:is(.tf-online,.ranked-warboard) .battle-beat > i {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.tf-online .battle-beat-strike::before,
-.tf-online .battle-beat-barrage::before {
+:is(.tf-online,.ranked-warboard) .battle-beat-strike::before,
+:is(.tf-online,.ranked-warboard) .battle-beat-barrage::before {
   background: var(--beat-ink);
   clip-path: polygon(47% 23%, 60% 0, 63% 34%, 95% 16%, 78% 42%, 100% 50%, 76% 61%,
     92% 89%, 60% 74%, 54% 100%, 44% 73%, 10% 90%, 25% 64%, 0 52%, 28% 42%, 14% 14%);
 }
 
-.tf-online .battle-beat-strike::after,
-.tf-online .battle-beat-barrage::after {
+:is(.tf-online,.ranked-warboard) .battle-beat-strike::after,
+:is(.tf-online,.ranked-warboard) .battle-beat-barrage::after {
   inset: 13%;
   background: radial-gradient(ellipse, var(--beat-core) 18%, var(--beat-color) 49%, #c46c37 82%);
   clip-path: polygon(47% 23%, 60% 0, 63% 34%, 95% 16%, 78% 42%, 100% 50%, 76% 61%,
     92% 89%, 60% 74%, 54% 100%, 44% 73%, 10% 90%, 25% 64%, 0 52%, 28% 42%, 14% 14%);
 }
 
-.tf-online .battle-beat-strike > i,
-.tf-online .battle-beat-barrage > i {
+:is(.tf-online,.ranked-warboard) .battle-beat-strike > i,
+:is(.tf-online,.ranked-warboard) .battle-beat-barrage > i {
   z-index: 1;
   border-radius: 50%;
   background: radial-gradient(circle, var(--beat-ink) 24%, transparent 42%) 0 0 / 5px 5px;
@@ -214,13 +214,13 @@
   rotate: -15deg;
 }
 
-.tf-online .battle-beat-barrage {
+:is(.tf-online,.ranked-warboard) .battle-beat-barrage {
   --beat-size: clamp(38px, 35%, 118px);
   --beat-color: #f4a155;
   --beat-time: 620ms;
 }
 
-.tf-online .battle-beat-guard {
+:is(.tf-online,.ranked-warboard) .battle-beat-guard {
   --beat-core: #d8e7ae;
   --beat-color: #8da47a;
   --beat-size: clamp(40px, 32%, 102px);
@@ -228,51 +228,51 @@
   animation-name: battle-settle;
 }
 
-.tf-online .battle-beat-guard::before {
+:is(.tf-online,.ranked-warboard) .battle-beat-guard::before {
   inset: 26% 0 12%;
   background: #202a1ce6;
   clip-path: polygon(3% 100%, 3% 49%, 13% 42%, 16% 22%, 30% 24%, 32% 8%, 69% 8%,
     72% 24%, 87% 22%, 91% 42%, 98% 51%, 98% 100%);
 }
 
-.tf-online .battle-beat-guard::after {
+:is(.tf-online,.ranked-warboard) .battle-beat-guard::after {
   inset: 40% 10% 17%;
   background: repeating-linear-gradient(0deg, var(--beat-color) 0 25%, var(--beat-core) 28%, #34422d 34%);
   clip-path: polygon(0% 100%, 0% 49%, 13% 49%, 16% 30%, 30% 30%, 33% 10%, 67% 10%,
     70% 30%, 84% 30%, 87% 49%, 100% 49%, 100% 100%);
 }
 
-.tf-online .battle-beat-reinforce {
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce {
   --beat-size: clamp(38px, 30%, 96px);
   --beat-time: 640ms;
   animation-name: battle-reinforcement-marker;
 }
 
-.tf-online .battle-beat-reinforce::before,
-.tf-online .battle-beat-reinforce::after {
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce::before,
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce::after {
   inset: 19% 24% 45%;
   background: #131c16be;
   clip-path: polygon(0% 65%, 50% 0%, 100% 65%, 100% 100%, 50% 42%, 0% 100%);
 }
 
-.tf-online .battle-beat-reinforce::after {
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce::after {
   inset: 19% 31% 55%;
   background: #d8e4b2;
   box-shadow: 0 1px 3px #15261b;
 }
 
-.tf-online .battle-beat-reinforce > i {
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce > i {
   inset: 23% 0 15%;
   background: radial-gradient(ellipse at center, #d1c1a551, transparent 63%);
 }
 
-.tf-online .battle-beat-capture {
+:is(.tf-online,.ranked-warboard) .battle-beat-capture {
   --beat-size: clamp(40px, 32%, 108px);
   --beat-time: 920ms;
   animation-name: battle-flag-rise;
 }
 
-.tf-online .battle-beat-capture::before {
+:is(.tf-online,.ranked-warboard) .battle-beat-capture::before {
   inset: 16% auto 9% 23%;
   width: max(3px, 4%);
   border-radius: 20% 20% 0 0;
@@ -280,35 +280,35 @@
   box-shadow: 1px 1px 1px #32281a;
 }
 
-.tf-online .battle-beat-capture::after,
-.tf-online .battle-beat-capture > i {
+:is(.tf-online,.ranked-warboard) .battle-beat-capture::after,
+:is(.tf-online,.ranked-warboard) .battle-beat-capture > i {
   inset: 22% 7% 40% 26%;
   background: #342b20;
   clip-path: polygon(0 0, 35% 5%, 65% 0, 100% 5%, 84% 52%, 100% 92%, 67% 98%, 34% 89%, 0 100%);
 }
 
-.tf-online .battle-beat-capture > i {
+:is(.tf-online,.ranked-warboard) .battle-beat-capture > i {
   z-index: 1;
   inset: 25% 12% 43% 30%;
   background: linear-gradient(110deg, var(--battle-control-shadow), var(--battle-control) 55%, var(--battle-control-shadow));
 }
 
-.tf-online .battle-focus {
+:is(.tf-online,.ranked-warboard) .battle-focus {
   transform-origin: var(--focus-x, 50%) var(--focus-y, 50%);
   animation: battle-camera 510ms ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online .tf-forces.hostile,
-.tf-online .battle-beat-reinforce[data-battle-side="hostile"],
-.tf-online .battle-ghost[data-battle-side="hostile"] {
+:is(.tf-online,.ranked-warboard) .tf-forces.hostile,
+:is(.tf-online,.ranked-warboard) .battle-beat-reinforce[data-battle-side="hostile"],
+:is(.tf-online,.ranked-warboard) .battle-ghost[data-battle-side="hostile"] {
   --battle-card-entry: -18px;
 }
 
-.tf-online .battle-enter {
+:is(.tf-online,.ranked-warboard) .battle-enter {
   animation: battle-advance 360ms ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online .battle-ghost {
+:is(.tf-online,.ranked-warboard) .battle-ghost {
   position: absolute;
   z-index: 4;
   left: var(--x, 50%);
@@ -324,18 +324,18 @@
   pointer-events: none;
 }
 
-.tf-online .battle-ghost img {
+:is(.tf-online,.ranked-warboard) .battle-ghost img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
 
-.tf-online .battle-ghost {
+:is(.tf-online,.ranked-warboard) .battle-ghost {
   animation: battle-ghost-hit 435ms ease-out var(--beat-delay, 0ms) both;
 }
 
-.tf-online [data-battle-motion="off"] .battle-atmosphere::before { animation: none; }
+:is(.tf-online,.ranked-warboard) [data-battle-motion="off"] .battle-atmosphere::before { animation: none; }
 
 @keyframes battle-drift {
   from { transform: translate3d(-4%, -2%, 0); }
@@ -402,20 +402,20 @@
 }
 
 @media (max-width: 760px), (max-height: 560px) and (orientation: landscape) {
-  .tf-online .battle-beat { --beat-size: clamp(28px, 46%, 65px); }
-  .tf-online .battle-atmosphere::before { opacity: .7; }
-  .tf-online .battle-focus { animation-name: none; }
+  :is(.tf-online,.ranked-warboard) .battle-beat { --beat-size: clamp(28px, 46%, 65px); }
+  :is(.tf-online,.ranked-warboard) .battle-atmosphere::before { opacity: .7; }
+  :is(.tf-online,.ranked-warboard) .battle-focus { animation-name: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tf-online .battle-atmosphere::before,
-  .tf-online .battle-scar-hot::after,
-  .tf-online .battle-focus,
-  .tf-online .battle-enter,
-  .tf-online .battle-capture .battle-banner::before,
-  .tf-online .battle-capture .battle-banner::after { animation: none; }
-  .tf-online .battle-scar-hot::after,
-  .tf-online .battle-beat,
-  .tf-online .battle-ghost,
-  .tf-online .battle-capture .battle-banner::after { display: none; }
+  :is(.tf-online,.ranked-warboard) .battle-atmosphere::before,
+  :is(.tf-online,.ranked-warboard) .battle-scar-hot::after,
+  :is(.tf-online,.ranked-warboard) .battle-focus,
+  :is(.tf-online,.ranked-warboard) .battle-enter,
+  :is(.tf-online,.ranked-warboard) .battle-capture .battle-banner::before,
+  :is(.tf-online,.ranked-warboard) .battle-capture .battle-banner::after { animation: none; }
+  :is(.tf-online,.ranked-warboard) .battle-scar-hot::after,
+  :is(.tf-online,.ranked-warboard) .battle-beat,
+  :is(.tf-online,.ranked-warboard) .battle-ghost,
+  :is(.tf-online,.ranked-warboard) .battle-capture .battle-banner::after { display: none; }
 }

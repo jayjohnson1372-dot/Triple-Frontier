@@ -1,3 +1,6 @@
+import { createElement } from 'react';
+import { locationPool } from '../../engine.js';
+import OnlineBoard from '../OnlineBoard.jsx';
 import catalogData from '../engine/catalog.js';
 import ThreeFrontsStore from './firestore-game.js';
 import TripleFrontierDeckbuilder from './deckbuilder.js';
@@ -11,6 +14,7 @@ import village from '../assets/fronts/village.webp';
 import bridge from '../assets/fronts/bridge.webp';
 import airfield from '../assets/fronts/airfield.webp';
 import './online.css';
+import './deck-picker.css';
 import './battle-effects.css';
 import './gazette.css';
 import './battle-gazette.css';
@@ -21,7 +25,7 @@ const art = { bunker, shockmortar, ...A };
 
 // Each mount owns its listeners, subscriptions, pending callbacks and timers.
 // React owns the host element and the campaign, which is left untouched here.
-export function mountOnline(host, exit, { builder = false } = {}) {
+export function mountOnline(host, exit, { builder = false, setBoard } = {}) {
   const lifecycle = new AbortController();
   function listen(type, fn) {
     host.addEventListener(type, fn, { signal: lifecycle.signal });
@@ -57,7 +61,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
     measurementId: 'G-16JE9TH3DZ'
   };
   const sdkUrl = 'https://www.gstatic.com/firebasejs/11.10.0/';
-  const fronts = ['Ruined Village', 'River Crossing', 'Eastern Front'];
+  const frontNames = () => battle.locations.map(index => locationPool[index][0]);
   const types = { G: 'Ground', F: 'Aircraft', A: 'Armored' };
   const terrain = ['village', 'bridge', 'airfield'];
   const html = value => String(value ?? '').replace(/[&<>"']/g, c =>
@@ -139,16 +143,54 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       else if (deckId === cached.id) notice = 'Your previous deck needs an edit. Open My decks to update it for multiplayer.';
     }
   } catch { /* Premade decks remain available with an empty browser cache. */ }
+
+  let deckTab = deckId && deckId === libraryDeck?.id ? 'public' : 'prebuilt';
+  let queryText = '', publicDecks = [], cursor = null, searchTimer;
+  let listing = false, listError = false, searchVersion = 0;
   function decks() { return libraryDeck ? [...catalog().DECKS,libraryDeck] : catalog().DECKS; }
+  function equipPublic(d) {
+    const {id,name,cards,author,version} = d;
+    libraryDeck = {id,name,cards,author,version,description:'Public deck by ' + author};
+    deckId = id;
+    save('deck',deckId);
+    save('library-deck',JSON.stringify(libraryDeck));
+    draw();
+  }
   function openDeckbuilder() {
     TripleFrontierDeckbuilder.open({
       store:firebaseSession, author:() => name.trim() || 'Commander', art:battleArt, html,
-      equip(deck) {
-        libraryDeck = {id:deck.id,name:deck.name,cards:deck.cards,version:deck.version,description:'Public deck by ' + deck.author};
-        deckId = deck.id;
-        save('deck',deckId); save('library-deck',JSON.stringify(libraryDeck)); draw();
+      equip(d) {
+        if (!root) return;
+        queryText = '';
+        deckTab = 'public';
+        equipPublic(d);
+        browsePublic();
       }
     });
+  }
+  // A later query always wins, including after tab changes and pagination.
+  function browsePublic(more = false, delay = 0) {
+    clearTimeout(searchTimer);
+    const version = ++searchVersion;
+    listing = true; listError = false;
+    if (!more) { publicDecks = []; cursor = null; }
+    if (!delay) draw();
+    searchTimer = setTimeout(async () => {
+      try {
+        const api = await firebaseSession();
+        if (!root || version !== searchVersion) return;
+        const page = await api.listDecks({search:queryText, after:cursor});
+        if (!root || version !== searchVersion) return;
+        publicDecks = [...new Map([...publicDecks,...page.decks]
+          .filter(d=>/^[A-Za-z0-9]{20}$/.test(d.id) && !catalog().customDeckProblem(d.cards))
+          .map(d=>[d.id,d])).values()];
+        cursor = page.after;
+      } catch {
+        if (version === searchVersion) listError = true;
+      } finally {
+        if (root && version === searchVersion) { listing = false; draw(); }
+      }
+    },delay);
   }
   const deck = id => decks().find(d => d.id === id);
   const deckTitle = id => deck(id)?.name || id;
@@ -177,6 +219,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
   function dispose() {
     session++;
     resetSubs();
+    clearTimeout(searchTimer); ++searchVersion;
     lifecycle.abort();
     root = null;
     setMusicScene(false);
@@ -193,6 +236,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
     notice = ''; live = false; busy = false; activeRoomAtOpen = true; profileLoaded = false;
     connectionFailure = listFailure = roomFailure = false;
     connect();
+    if (deckTab === 'public') browsePublic();
   }
   async function connect() {
     resetSubs();
@@ -347,14 +391,53 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       '<strong>' + html(profile.elo) + ' <small>Elo</small></strong><small>' + html(profile.wins) + 'W · ' +
       html(profile.losses) + 'L · ' + html(profile.draws) + 'D</small><small class="tf-guest-id">Guest rank on this browser</small></div>' : muted(connecting ? 'Signing in…' : 'Commander profile', true)) + '</div>';
   }
+
+  const features = {
+    vanguard:['commander','Ground formation'], airwing:['warblimp','Air support'],
+    armored:['goliath','Heavy armor'], raiders:['dingo','Mobile troops'],
+    siege:['shockmortar','Front control'], signals:['scanner','Reconnaissance'],
+    aftershock:['fieldcommander','Repeat reveals'], blackwatch:['shadow','Discard pressure'],
+    salvage:['chief','Supply recovery'], highflight:['airchief','Air superiority'],
+    windfall:['raptor','Supply reserves'], ironclad:['agitator','Power growth']
+  };
+  function deckArt(d) {
+    return features[d.id]?.[0] || d.cards.reduce((a,b)=>cards()[a].deckValue>=cards()[b].deckValue ? a : b);
+  }
   function deckPicker() {
-    return '<section class="tf-panel"><div class="tf-section-title"><h2>Select a deck</h2>' +
-      '<div class="tf-buttons">' + button('deck-info','View deck',{key:deckId}) +
-      button('deckbuilder','Deckbuilder &amp; library',{cls:'tf-primary'}) + '</div></div><div class="tf-decks" data-tf-scroll="decks">' +
-      decks().map(d => '<button class="tf-deck' + (d.id === deckId ? ' chosen' : '') + '" data-tfon="deck" data-key="' +
-        html(d.id) + '" aria-pressed="' + (d.id === deckId) + '">' + img(deckArt(d)) +
-        '<span><b>' + html(d.name) + '</b><small>' + html(d.cards.length) + ' cards</small></span></button>').join('') +
-      '</div><p class="tf-deck-desc">' + html(deck(deckId).description) + '</p></section>';
+    const current = deck(deckId), hero = deckArt(current);
+    const flanks = [...new Set(current.cards)].filter(id=>id!==hero)
+      .sort((a,b)=>cards()[b].deckValue - cards()[a].deckValue);
+    const points = catalog().deckTotals(current.cards).value;
+    const prebuilt = deckTab === 'prebuilt';
+    const results = prebuilt ? catalog().DECKS : publicDecks;
+    const message = prebuilt ? '' : listing ? 'Searching public decks…' :
+      listError ? 'Could not load decks. ' + button('deck-refresh','Try again') :
+      cursor ? button('deck-more','Load more decks') :
+      results.length ? button('deck-refresh','Refresh decks') :
+      (queryText.trim() ? 'No decks match this search.' : 'No public decks yet. Publish one in the deckbuilder.') +
+        ' ' + button('deck-refresh','Refresh');
+    const tab = (id,label) => '<button type="button" data-tfon="deck-tab" data-key="'+id+
+      '" aria-pressed="'+(deckTab===id)+'">'+label+'</button>';
+    return '<section class="dp-library" aria-label="Select a deck">' +
+      '<div class="dp-feature"><div class="dp-fan" aria-hidden="true">' +
+      [flanks[0],hero,flanks[1]].map(id=>img(id)).join('') + '</div>' +
+      '<div class="dp-summary" aria-live="polite"><small>Equipped · '+current.cards.length+' cards · '+points+
+      '/'+catalog().DECK_BUDGET+' points</small><h2>'+html(current.name)+'</h2><p>'+html(current.description)+'</p></div>'+
+      '<div class="dp-actions">'+button('deck-info','View deck',{key:deckId}) +
+      button('deckbuilder','Deckbuilder',{cls:'tf-primary'}) + '</div></div>' +
+      '<div class="dp-toolbar"><div role="group" aria-label="Deck source" class="dp-tabs">' +
+      tab('prebuilt','Prebuilt <span>'+catalog().DECKS.length+'</span>')+tab('public','Public Decks')+'</div>'+
+      (prebuilt ? '' : '<label class="dp-search"><input type="search" maxlength="40" autocomplete="off" placeholder="Search deck names" aria-label="Search public deck names" data-tf-input="deck-search" value="'+html(queryText)+'"></label>')+
+      '</div><div class="dp-grid" data-tf-scroll="decks-'+deckTab+'">'+
+      results.map(d=>{
+        const artId = deckArt(d);
+        const chosen = d.id===deckId && (prebuilt || d.version===current.version);
+        return '<button type="button" class="dp-deck" data-tfon="deck" data-key="'+html(d.id)+
+          '" aria-pressed="'+chosen+'" data-kind="'+html(cards()[artId].t)+'" title="'+
+          html(prebuilt ? d.description : d.name + ' by ' + d.author)+'"><span class="dp-art">'+img(artId)+
+          '</span><span class="dp-copy"><strong>'+html(d.name)+'</strong><small>'+
+          html(prebuilt ? features[d.id]?.[1] || 'Prebuilt' : 'By '+d.author)+'</small></span></button>';
+      }).join('')+'</div><div class="dp-message" role="status">'+message+'</div></section>';
   }
   function lobbyScreen() {
     const paused = unavailable() || !profileLoaded;
@@ -390,10 +473,6 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       muted(modeHelp(room.mode)) + muted('A second commander can join from the room list or enter this code. The battle starts when they join.') +
       button('confirm','Cancel room',{key:'cancel',cls:'tf-subtle',disabled: unavailable()}) + '</section>';
   }
-  function linePlayer(p, me) {
-    return '<div class="tf-player ' + (me ? 'friendly' : 'hostile') + '">' +
-      '<small>' + (me ? 'Your forces' : 'Opponent') + '</small><strong>' + html(p?.name) + '</strong></div>';
-  }
   function seriesBar() {
     const c = battle.campaign;
     if (!c) return '';
@@ -407,66 +486,10 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       '</div><small>First to ' + html(c.target) + '</small></div>';
   }
   function artWindow(id) { return '<span class="tf-art-window">' + img(id) + '</span>'; }
-  function unitSlot(unit, ordered = false, seat) {
-    if (!unit.id) return '<span class="tf-hidden" role="img" aria-label="Hidden enemy order" title="Hidden enemy order">✦</span>';
-    const name = cardName(unit.id);
-    return button('inspect', artWindow(unit.id) + '<b>' + (ordered ? '◷' : html(unit.power)) +
-      '</b><span class="tf-sr">' + html(name) + '</span>', {key:unit.id,cls:'tf-unit' + (ordered ? ' tf-order' : ''),
-      title:name + (ordered ? ' · order queued' : ' · ' + unit.power + ' power'),
-      fieldUnit:ordered ? undefined : {id:unit.u,seat}});
-  }
-  function forces(side, index, mine) {
-    const own = side === mine;
-    const units = battle.board[side][index];
-    const orders = (own ? battle.queued : battle.enemyOrders).filter(u => u.lane === index);
-    return '<div class="tf-forces ' + (own ? 'friendly' : 'hostile') + '" aria-label="' +
-      (own ? 'Your forces' : 'Enemy forces') + ' at ' + fronts[index] + '" data-tf-scroll="forces-' + side + '-' + index + '">' +
-      units.map(u => unitSlot(u,false,side)).join('') + orders.map(u => unitSlot(u,true)).join('') + '</div>';
-  }
-  function lane(index, mine, theirs, selectedUnit, canPlan) {
-    const v = battle;
-    const blocked = v.blocked[mine][index] === v.round;
-    const legal = canPlan && selectedUnit?.legalLanes.includes(index);
-    const own = v.totals[mine][index], foe = v.totals[theirs][index];
-    const advantage = own > foe ? 'friendly' : own < foe ? 'hostile' : 'neutral';
-    const state = own > foe ? 'You lead' : own < foe ? 'Enemy leads' : own ? 'Contested' : 'Unclaimed';
-    const mod = v.mods?.[index]?.n;
-    const destination = !selectedUnit || !canPlan ? '' : button('place', legal ? 'Deploy · ' + html(selectedUnit.costs[index]) : blocked ? 'Suppressed' : selectedUnit.costs[index] > v.supply - v.spent ? 'Costs ' + html(selectedUnit.costs[index]) : 'Unavailable',
-      {key:index,cls:'tf-place',disabled:!legal || unavailable(),title:'Deploy ' + cardName(selectedUnit.id) + ' to ' + fronts[index]});
-    return '<section class="tf-front ' + advantage + (legal ? ' target' : '') + '" data-tf-lane="' + index +
-      '" data-battle-control="' + (advantage === 'neutral' ? 'contested' : advantage) +
-      '" style="--tf-terrain:var(--tf-' + terrain[index] + ')" aria-label="' + fronts[index] + '">' +
-      '<button type="button" data-tfon="front" data-key="' + index + '" class="tf-lane-header" title="Inspect ' + fronts[index] + '">' +
-      '<span class="tf-lane-name">' + fronts[index] + '</span><span class="tf-control ' + advantage +
-      '">' + state + '</span></button>' + forces(theirs,index,mine) +
-      '<div class="tf-front-score" aria-label="Your power ' + html(own) + ', enemy power ' + html(foe) + '">' +
-      '<strong class="friendly" title="Your power">' + html(own) + '</strong><i aria-hidden="true">/</i>' +
-      '<strong class="hostile" title="Enemy power">' + html(foe) + '</strong></div>' +
-      forces(mine,index,mine) + ((mod || blocked || destination) ? '<div class="tf-lane-foot">' +
-      (blocked && !destination ? '<small>Suppressed</small>' : '') + (mod ? '<small>' + html(mod) + '</small>' : '') +
-      destination + '</div>' : '') + '</section>';
-  }
   function cardStats(d) {
     return '<span class="tf-card-stats"><span title="Supply cost"><i aria-hidden="true">◆</i> ' +
       html(d.c) + '<span class="tf-sr"> supply</span></span><span title="Power"><i aria-hidden="true">✦</i> ' +
       html(d.p) + '<span class="tf-sr"> power</span></span></span>';
-  }
-  function hand(canPlan) {
-    const v = battle, current = v.hand.find(c => c.u === selected);
-    const shortfall = current ? Math.min(...current.costs) - (v.supply - v.spent) : 0;
-    const hint = current ? shortfall > 0 ? 'Needs ' + shortfall + ' more supply' :
-      !current.legalLanes.length ? 'No eligible fronts' : 'Choose a highlighted front' :
-      canPlan ? 'Select a card to deploy' : 'Tap a card for details';
-    return '<section class="tf-handarea"><div class="tf-section-title"><h2>Your hand <small>' + v.hand.length +
-      '</small></h2><div class="tf-hand-hint">' + html(hint) + (current ? button('inspect','Details',{key:current.id,cls:'tf-text'}) : '') +
-      '</div></div><div class="tf-hand" data-tf-scroll="hand">' + (v.hand.map(c => {
-        const low = Math.min(...c.costs), high = Math.max(...c.costs);
-        const d = {...cards()[c.id], c: low === high ? low : low + '–' + high, p: c.power};
-        return '<button type="button" data-tfon="select" data-key="' + c.u + '" class="tf-hand-card' +
-          (c.u === selected ? ' chosen' : '') + (canPlan && !c.legalLanes.length ? ' unfunded' : '') +
-          '" aria-pressed="' + (c.u === selected) + '" aria-label="' + html(d.n + ', ' + d.c + ' supply, ' + d.p + ' power') + '">' +
-          artWindow(c.id) + '<span class="tf-card-title">' + html(d.n) + '</span>' + cardStats(d) + '</button>';
-      }).join('') || muted('Your hand is empty.')) + '</div></section>';
   }
   function garrisonPrompt(p) {
     const chosen = p.options.filter((o,i) => garrisonMask & (1 << i));
@@ -491,23 +514,6 @@ export function mountOnline(host, exit, { builder = false } = {}) {
     return '<section class="tf-prompt" aria-label="Choose a card effect"><strong>' + icon('✦',p.message) + '</strong><div class="tf-effect-options">' +
       p.options.map((o,i) => button('choose',(o.id ? artWindow(o.id) : '') + html(o.label),{key:i,disabled:unavailable()})).join('') +
       (p.skip ? button('choose','Skip',{key:-1,disabled:unavailable()}) : '') + '</div></section>';
-  }
-  function board() {
-    const v = battle, mine = room.seat, theirs = 1 - mine;
-    const canPlan = v.phase === 'plan' && !v.committed[mine] && room.status === 'playing';
-    const sel = v.hand.find(c => c.u === selected);
-    const message = room.awaitingAgreement ? 'Waiting for score confirmation' : v.phase === 'finished' || room.status === 'finished' ?
-      'Battle complete' : v.prompt ? 'Choose your effect' : v.waitingChoiceSeat === theirs ? 'Opponent choosing an effect' :
-      v.committed[mine] ? 'Orders locked · waiting for opponent' : v.committed[theirs] ? 'Opponent ready · plan your orders' : 'Plan your orders';
-    return '<div class="tf-battle">' + seriesBar() + '<div class="tf-matchbar">' + linePlayer(room.players[mine],true) +
-      '<div class="tf-round"><small>Turn</small> <b>' + html(v.round) + ' / 7</b></div>' + linePlayer(room.players[theirs],false) + '</div>' +
-      '<div class="tf-orders"><div><strong>' + icon('◆', Math.max(0,v.supply - v.spent) + ' supply') +
-      '</strong><small>' + html(message) + '</small></div><div class="tf-buttons">' +
-      button('undo','Undo',{disabled:!canPlan || !v.queued.length || unavailable()}) +
-      button('commit',v.committed[mine] ? 'Locked' : 'Lock orders',{cls:'tf-primary',disabled:!canPlan || unavailable()}) +
-      button('field-info','Intel',{title:'Battle log, discard piles, and match options'}) + '</div></div>' +
-      promptPanel() + '<div class="tf-fronts">' + fronts.map((_,l) => lane(l,mine,theirs,sel,canPlan)).join('') +
-      '</div>' + hand(canPlan) + '</div>';
   }
   function draftScreen() {
     const c = battle.campaign, me = room.seat;
@@ -534,6 +540,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       '</div></div></section></div>';
   }
   function campaignPaper(final) {
+    const fronts = frontNames();
     const c = battle.campaign, me = room.seat, opponent = 1 - me;
     const winner = final ? room.result.winner : c.lastWinner;
     const surrender = final && room.result.reason === 'forfeit';
@@ -569,21 +576,16 @@ export function mountOnline(host, exit, { builder = false } = {}) {
     if (!room) return '<div class="tf-wait tf-panel"><h2>' + (roomFailure ? 'Match unavailable' : 'Loading match…') + '</h2>' + button('lobby','Return to lobby') + '</div>';
     if (room.status === 'open') return waitingRoom();
     if (room.status === 'cancelled') return '<section class="tf-panel tf-wait"><h2>Room closed</h2>' + button('lobby','Return to lobby') + '</section>';
-    if (battle && Date.now()<lastTurnUntil && battle.reason!=='resign') {
-      return '<div class="tf-arena" data-tf-scroll="battle">' + board() + '</div>';
-    }
     if (battle?.campaign) {
       if (room.status === 'finished' && room.result) return campaignPaper(true);
       if (room.status === 'playing' && battle.phase === 'reward' && !battle.campaign.pick && readEdition !== editionKey())
         return campaignPaper(false);
     }
-    const field = battle ? battle.phase === 'reward' && room.status === 'playing' ? draftScreen() : board() :
+    const field = battle?.phase === 'reward' && room.status === 'playing' ? draftScreen() :
       room.status === 'playing' ? muted('Retrieving the battlefield…') : '';
     return '<div class="tf-arena" data-tf-scroll="battle">' + (room.status === 'finished' ? result() : '') + field + '</div>';
   }
-  function deckArt(d) {
-    return ({vanguard:'commander',airwing:'warblimp',armored:'goliath',raiders:'dingo',siege:'shockmortar',signals:'scanner'})[d.id] || d.cards[0];
-  }
+
   function unitList(ids) {
     const counts = new Map();
     for (const id of ids) counts.set(id, (counts.get(id) || 0) + 1);
@@ -599,14 +601,17 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       const d = cards()[key];
       title = d.n;
       content = '<div class="tf-inspect">' + img(key) + '<div><span class="tf-chip">' + html(types[d.t]) +
-        '</span><h3>' + html(d.c) + ' supply · ' + html(d.p) + ' power</h3>' +
+        '</span><h3>' + html(d.c) + ' supply · ' + html(panel.power ?? d.p) + ' power</h3>' +
         '<p>' + html(d.a || 'Deploy this unit to add its power to the front.') + '</p></div></div>';
+    } else if (kind === 'roster') {
+      title = 'Your army';
+      content = '<div class="tf-roster">' + unitList(battle.roster) + '</div>';
     } else if (kind === 'deck') {
       const d = deck(key);
       title = d.name; content = '<p>' + html(d.description) + '</p><div class="tf-roster">' + unitList(d.cards) + '</div>';
     } else if (kind === 'front') {
       const lane = Number(key), own = room.seat, selectedUnit = battle.hand.find(c => c.u === selected);
-      title = fronts[lane];
+      title = frontNames()[lane];
       const forces = [own,1-own].map((side,i) => {
         const units = battle.board[side][lane];
         const orders = (i ? battle.enemyOrders : battle.queued).filter(o => o.lane === lane && o.id);
@@ -621,7 +626,8 @@ export function mountOnline(host, exit, { builder = false } = {}) {
         ' here · ' + html(selectedUnit.costs[lane]) + ' supply',{key:lane,cls:'tf-primary',disabled:unavailable()}) : '') + forces;
     } else if (kind === 'intel') {
       title = 'Field intelligence';
-      content = '<div class="tf-intel-grid">' + [room.seat,1-room.seat].map((s,i) =>
+      content = '<div class="tf-buttons">' + button('music',audioState.music ? 'Mute music' : 'Play music') +
+        button('fullscreen','Full screen') + '</div><div class="tf-intel-grid">' + [room.seat,1-room.seat].map((s,i) =>
         '<div><b>' + (i ? 'Opponent' : 'Your forces') + '</b><p>' + battle.handCounts[s] + ' in hand · ' +
         battle.pileCounts[s] + ' in deck</p>' + button('discard','Discard pile · ' + battle.discard[s].length,{key:s}) +
         '</div>').join('') + '</div><p>Unused supply this battle · ' + html(battle.unused) + '</p><h3>Battle log</h3><ol class="tf-log">' +
@@ -644,6 +650,16 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       '<div class="tf-section-title"><h2 id="tf-dialog-title">' + html(title) + '</h2>' +
       button('dismiss',panel.prev ? 'Back' : 'Close') + '</div>' + content + '</section></div>';
   }
+  const actions = {
+    select: u => { selected = u; draw(); },
+    place: (unit,lane) => {
+      if (!unavailable() && battle?.hand.some(c=>c.u===unit && c.legalLanes.includes(lane)))
+        act({type:'place',unit,lane});
+    },
+    inspect: (id,power) => openPanel('card',id,power), panel: openPanel,
+    commit: () => act({type:'commit'}), undo: () => act({type:'undo'}),
+    lobby: () => { if (!busy) lobby(); },
+  };
   function draw() {
     if (!root) return;
     syncAudio();
@@ -652,7 +668,17 @@ export function mountOnline(host, exit, { builder = false } = {}) {
     const el = document.activeElement;
     const focus = root.contains(el) ? el.dataset.tfInput ? {input:el.dataset.tfInput,start:el.selectionStart,end:el.selectionEnd} :
       el.dataset.tfon ? {act:el.dataset.tfon,key:el.dataset.key} : null : null;
-    root.innerHTML = top() + noticeMarkup() + (page === 'room' ? roomScreen() : lobbyScreen()) + dialog() +
+    const showField = page === 'room' && battle && (
+      (Date.now() < lastTurnUntil && battle.reason !== 'resign') ||
+      (battle.phase !== 'reward' && !(battle.campaign && room.status === 'finished' && room.result)));
+    setBoard(showField ? createElement(OnlineBoard, {
+      key: roomId + '/' + (battle.campaign?.battle ?? 0), frame: battle, room, selectedId: selected, actions,
+      disabled: unavailable(), busy, overlay: Boolean(panel || battle.prompt), paint: paintBoard,
+      edition: battle.campaign ? campaignRegion().name : ''
+    }) : null);
+    const choice = showField && !panel && battle.prompt ? '<div class="tf-overlay tf-choice" role="dialog" aria-modal="true" aria-label="Resolve orders">' + promptPanel() + '</div>' : '';
+    root.innerHTML = (showField ? noticeMarkup() + choice : top() + noticeMarkup() +
+      (page === 'room' ? roomScreen() : lobbyScreen())) + dialog() +
       '<div class="tf-sr" aria-live="polite">' + html(busy ? 'Sending order' : waitRevision ? 'Synchronizing match' : '') + '</div>';
     for (const image of root.querySelectorAll('[data-tf-art]')) {
       const id = image.dataset.tfArt;
@@ -667,10 +693,13 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       focus?.act ? [...root.querySelectorAll('[data-tfon]')].find(b => b.dataset.tfon === focus.act && b.dataset.key === focus.key) : null;
     if (target && !target.disabled && (!panel || target.closest('.tf-dialog'))) {
       target.focus({preventScroll:true});
-      if (focus.input && target.type === 'text' && focus.start !== null) target.setSelectionRange(focus.start,focus.end);
+      if (focus.input && ['text','search'].includes(target.type) && focus.start !== null) target.setSelectionRange(focus.start,focus.end);
     } else if (panel) root.querySelector('.tf-dialog button')?.focus({preventScroll:true});
-    if (battlePresentation) FrontierBattleEffects.paint(root,battlePresentation,battleBeats,
-      {selector:'[data-tf-lane]',enabled:audioState.fx && !matchMedia('(prefers-reduced-motion: reduce)').matches,art:battleArt});
+    else if (choice) root.querySelector('.tf-choice button:enabled')?.focus({preventScroll:true});
+  }
+  function paintBoard(board) {
+    if (battlePresentation) FrontierBattleEffects.paint(board,battlePresentation,battleBeats,
+      {selector:'[data-fx-front]',enabled:audioState.fx && !matchMedia('(prefers-reduced-motion: reduce)').matches,art:battleArt});
   }
   function battleFrame(round = battle.round) {
     return {mine:room.seat,round,board:battle.board,totals:battle.totals};
@@ -706,11 +735,11 @@ export function mountOnline(host, exit, { builder = false } = {}) {
       lastTurnTimer = setTimeout(draw,lastTurnUntil-now);
     }
     if (latest.length || fresh.length || battle.phase!==previous?.phase) FrontierBattleEffects.save(key,battlePresentation);
-    if (fresh.some(beat=>['enter','strike','barrage'].includes(beat.type))) soundCue('reveal');
+    if (!latest.some(e=>e.kind==='reveal') && fresh.some(beat=>['strike','barrage'].includes(beat.type))) soundCue('reveal');
   }
-  function openPanel(kind,key) {
+  function openPanel(kind,key,power) {
     if (!panel) focusAfterDialog = {act:document.activeElement?.dataset.tfon,key:document.activeElement?.dataset.key};
-    panel = {kind,key,prev:panel}; draw();
+    panel = {kind,key,power,prev:panel}; draw();
   }
   function dismiss() {
     panel = panel?.prev || null; draw();
@@ -729,7 +758,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
   listen('click', event => {
     if (!root || !root.contains(event.target)) return;
     const b = event.target.closest('[data-tfon]');
-    if (!b) { if (event.target.classList.contains('tf-overlay')) dismiss(); return; }
+    if (!b) { if (panel && event.target.classList.contains('tf-overlay')) dismiss(); return; }
     if (b.disabled) return;
     const k = b.dataset.key, n = Number(k);
     switch (b.dataset.tfon) {
@@ -767,25 +796,29 @@ export function mountOnline(host, exit, { builder = false } = {}) {
         if (battle?.prompt?.kind === 'garrison') act({type:'choose',option:32 + garrisonMask});
         break;
       case 'deckbuilder': openDeckbuilder(); break;
-      case 'deck': if (deck(k)) { deckId = k; save('deck',k); draw(); } break;
+      case 'deck-tab':
+        if (k !== 'prebuilt' && k !== 'public') break;
+        deckTab = k;
+        if (k === 'public') browsePublic();
+        else { ++searchVersion; clearTimeout(searchTimer); draw(); }
+        break;
+      case 'deck-refresh': browsePublic(); break;
+      case 'deck-more': if (!listing && cursor) browsePublic(true); break;
+      case 'deck': {
+        if (deckTab === 'public') {
+          const found = publicDecks.find(d=>d.id===k);
+          if (found) equipPublic(found);
+        } else if (deck(k)) { deckId = k; save('deck',k); draw(); }
+        break;
+      }
       case 'deck-info': openPanel('deck',k); break;
       case 'join': submitOp('join',k); break;
       case 'resume': watchRoom(k); break;
       case 'copy': copyCode(); break;
       case 'confirm': openPanel('confirm',k); break;
       case 'confirm-op': send({op:k, roomId, revision:room.revision}); break;
-      case 'select': {
-        const unit = battle?.hand.find(c => c.u === n);
-        if (!unit) break;
-        if (selected === n || battle.phase !== 'plan' || battle.committed[room.seat]) openPanel('card',unit.id);
-        else { selected = n; draw(); }
-        break;
-      }
-      case 'place': if (selected != null) act({type:'place',unit:selected,lane:n}); break;
-      case 'undo': act({type:'undo'}); break;
-      case 'commit': act({type:'commit'}); break;
+      case 'place': if (selected != null) actions.place(selected,n); break;
       case 'choose': act({type:'choose',option:n}); break;
-      case 'front': openPanel('front',n); break;
       case 'field-info': openPanel('intel'); break;
       case 'discard': openPanel('discard',n); break;
       case 'inspect': if (cards()[k]) openPanel('card',k); break;
@@ -795,6 +828,7 @@ export function mountOnline(host, exit, { builder = false } = {}) {
   listen('input', e => {
     if (!root?.contains(e.target)) return;
     const key = e.target.dataset.tfInput;
+    if (key === 'deck-search') { queryText = e.target.value; browsePublic(false,220); }
     if (key === 'name') { name = e.target.value; save('name',name); }
     if (key === 'server') serverName = e.target.value;
     if (key === 'code') { codeInput = e.target.value.toUpperCase(); e.target.value = codeInput; }

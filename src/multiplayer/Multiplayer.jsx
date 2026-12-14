@@ -3,6 +3,7 @@ import './menu.css';
 
 export default function Multiplayer({ mode, setMode }) {
   const host = useRef(null);
+  const [board, setBoard] = useState(null);
   const [error, setError] = useState(false);
   const exit = useCallback(() => {
     const url = new URL(location.href);
@@ -15,7 +16,7 @@ export default function Multiplayer({ mode, setMode }) {
   useEffect(() => {
     let cancelled = false, dispose;
     import('./client/online.js').then(({ mountOnline }) => {
-      if (!cancelled) dispose = mountOnline(host.current, exit, { builder: mode === 'builder' });
+      if (!cancelled) dispose = mountOnline(host.current, exit, { builder: mode === 'builder', setBoard });
     }).catch(err => {
       if (cancelled) return;
       console.error('Multiplayer failed to load', err);
@@ -30,5 +31,5 @@ export default function Multiplayer({ mode, setMode }) {
       <button className="btn" onClick={exit}>Main menu</button>
     </div>
   );
-  return <div className="tf-online" tabIndex={-1} ref={host} aria-label="Multiplayer" />;
+  return <>{board}<div key="online-shell" className={board ? "tf-online tf-battle-overlay" : "tf-online"} tabIndex={-1} ref={host} aria-label="Multiplayer" /></>;
 }
