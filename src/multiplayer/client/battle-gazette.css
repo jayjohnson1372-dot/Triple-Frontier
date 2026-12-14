@@ -1,0 +1,151 @@
+.tf-online .gazette .gz-field-figure { margin: 18px 0 0; }
+.tf-online .gz-field-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 12 / 5;
+  min-height: 124px;
+  border: 2px solid #26211a;
+  background: #bdb096;
+  color: #15110e;
+  font-family: Arial, sans-serif;
+}
+.tf-online .gazette .gz-field-panel > .gz-field-terrain {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  object-position: center 56%;
+  filter: grayscale(1) sepia(.26) contrast(1.2) brightness(.82);
+}
+.tf-online .gz-field-panel::before, .tf-online .gz-field-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tf-online .gz-field-panel::before {
+  z-index: 1;
+  background: radial-gradient(circle, #27201776 0 1px, transparent 1.25px) 0 0 / 4px 4px,
+    linear-gradient(0deg, #30271a73, transparent 47%);
+  opacity: .65;
+}
+.tf-online .gz-field-panel::after {
+  z-index: 3;
+  inset: 3px;
+  border: 1px solid #f6e8c69c;
+}
+.tf-online .gz-field-title {
+  display: grid;
+  position: absolute;
+  z-index: 4;
+  top: 8px;
+  left: 8px;
+  max-width: 66%;
+  padding: 4px 8px;
+  border: 1px solid #252018;
+  background: #f5ecd6;
+  box-shadow: 2px 2px #251f15bf;
+  line-height: 1.13;
+}
+.tf-online .gz-field-title small {
+  font: 800 clamp(7px, 1vw, 10px)/1.3 Arial, sans-serif;
+  letter-spacing: .08em;
+  color: #4e4130;
+  text-transform: uppercase;
+}
+.tf-online .gz-field-title strong { font: 900 clamp(12px, 2.7vw, 24px)/1.05 Georgia, serif; }
+.tf-online .gz-field-positions { position: absolute; z-index: 2; inset: 13% 7% 7%; }
+.tf-online .gz-field-side {
+  position: absolute;
+  bottom: 3%;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: end;
+  height: 72%;
+  max-height: 122px;
+  filter: drop-shadow(3px 4px 1px #20170abb);
+}
+.tf-online .gz-field-friendly { left: 2%; --gz-field-ink: #585139; }
+.tf-online .gz-field-hostile { right: 2%; bottom: 10%; flex-direction: row; --gz-field-ink: #5e3a2a; }
+.tf-online .gz-field-card {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 5 / 6;
+  overflow: hidden;
+  border: 2px solid #261e16;
+  border-bottom: 5px solid var(--gz-field-ink);
+  background: #b2a487;
+  transform: rotate(-9deg);
+}
+.tf-online .gz-field-card + .gz-field-card { height: 82%; margin-right: -22%; transform: rotate(-16deg); z-index: -1; }
+.tf-online .gz-field-hostile .gz-field-card { transform: rotate(8deg); }
+.tf-online .gz-field-hostile .gz-field-card + .gz-field-card { margin-right: 0; margin-left: -22%; transform: rotate(15deg); }
+.tf-online .gazette .gz-field-card img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  object-fit: cover;
+  object-position: 50% 34%;
+  transform: scale(1.18);
+  filter: grayscale(1) sepia(.38) contrast(1.24);
+}
+.tf-online .gz-field-scorch {
+  position: absolute;
+  bottom: 6%;
+  left: 36%;
+  width: 28%;
+  height: 28%;
+  transform: rotate(-8deg);
+  background: radial-gradient(ellipse at 54% 69%, #231410d8, #25170ab3 23%, transparent 56%),
+    radial-gradient(ellipse at 52% 58%, #e4c19483, transparent 73%);
+}
+.tf-online .gz-field-burst {
+  display: grid;
+  position: absolute;
+  right: 3%;
+  top: 5%;
+  z-index: 4;
+  min-width: 84px;
+  max-width: 34%;
+  min-height: 34px;
+  place-content: center;
+  padding: 10px 14px;
+  transform: rotate(6deg);
+  clip-path: polygon(2% 14%, 19% 18%, 22% 0, 39% 12%, 55% 0, 62% 12%, 81% 4%, 82% 17%, 98% 14%, 91% 36%, 100% 48%, 91% 62%, 99% 79%, 86% 89%, 75% 83%, 65% 100%, 49% 90%, 29% 100%, 25% 82%, 5% 90%, 11% 67%, 0 56%, 9% 41%);
+  background: #221810;
+  text-align: center;
+  color: #f9e8c1;
+  text-transform: uppercase;
+  font: italic 900 clamp(9px, 1.6vw, 15px)/1 Arial, sans-serif;
+  letter-spacing: .015em;
+}
+.tf-online .gz-field-loss .gz-field-friendly { transform: rotate(-7deg) translate(-4%, 9%); }
+.tf-online .gz-field-retreat {
+  position: absolute;
+  bottom: 6%;
+  left: 42%;
+  width: 19%;
+  height: 47%;
+  background: linear-gradient(#f7e1ad, #f7e1ad) 74% 59% / 24% 2px no-repeat,
+    linear-gradient(#f7e1ad, #f7e1ad) 82% 70% / 32% 2px no-repeat,
+    radial-gradient(ellipse at 53% 92%, #2f241b9e, transparent 59%) 0 100% / 100% 26% no-repeat;
+}
+.tf-online .gz-field-retreat > i {
+  position: absolute;
+  left: 11%;
+  top: 5%;
+  width: 52%;
+  height: 86%;
+  transform: rotate(-12deg);
+  background: #241b14;
+  clip-path: polygon(15% 10%, 25% 2%, 55% 2%, 69% 9%, 72% 19%, 45% 23%, 50% 37%, 70% 32%, 89% 39%, 96% 55%, 83% 57%, 69% 48%, 52% 52%, 66% 65%, 92% 67%, 100% 84%, 88% 96%, 77% 95%, 79% 81%, 55% 77%, 39% 66%, 33% 84%, 8% 99%, 1% 91%, 19% 76%, 23% 54%, 20% 48%, 1% 53%, 0 38%, 19% 33%, 36% 26%, 29% 20%, 10% 23%, 11% 16%);
+}
+.tf-online .gazette .gz-field-figure figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
+@media (max-width: 420px) {
+  .tf-online .gz-field-panel { aspect-ratio: 2 / 1; }
+  .tf-online .gz-field-burst { padding: 8px 10px; }
+}

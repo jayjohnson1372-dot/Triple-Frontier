@@ -1,0 +1,10 @@
+.tf-loading { display:grid; margin:auto; gap:1rem; padding:24px; text-align:center }
+.tf-online:empty { margin:auto; text-align:center }
+.tf-online:empty::after { content:"Opening multiplayer…"; margin:auto }
+@media(max-width:720px), (max-height:540px) {
+  .opening-map .opening-actions {
+    max-height:60dvh; overflow-y:auto; gap:6px; padding:4px;
+    max-width:94%; right:3%; bottom:max(3%, env(safe-area-inset-bottom));
+  }
+  .opening-map .opening-actions .btn { min-height:44px; padding:8px 12px; flex:1 0 auto }
+}

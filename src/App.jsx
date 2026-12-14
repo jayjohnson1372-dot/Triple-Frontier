@@ -1,4 +1,6 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import Multiplayer from './multiplayer/Multiplayer.jsx';
+import { installCampaignSave } from './campaignSave.js';
 import { MotionConfig } from 'motion/react';
 import { audioState, setAmbience, setMusicScene } from './audio.js';
 import {
@@ -17,6 +19,8 @@ import FieldGuide from './components/FieldGuide.jsx';
 import TrainingOverlay from './components/TrainingOverlay.jsx';
 
 start();
+const stopCampaignSave = installCampaignSave();
+if (import.meta.hot) import.meta.hot.dispose(stopCampaignSave);
 
 const screens = {
   menu: Menu,
@@ -29,6 +33,16 @@ const screens = {
 };
 
 export default function App() {
+  const [mode, setMode] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('deckbuilder') === '1') return 'builder';
+    return params.get('online') === '1' ? 'online' : 'solo';
+  });
+  if (mode !== 'solo') return <Multiplayer mode={mode} setMode={setMode} />;
+  return <Campaign setMode={setMode} />;
+}
+
+function Campaign({ setMode }) {
   // Re-render whenever the engine calls render().
   const version = useSyncExternalStore(subscribe, getVersion);
 
@@ -69,7 +83,7 @@ export default function App() {
   const Screen = screens[view];
   return (
     <MotionConfig reducedMotion="user">
-      <Screen review={view === 'review'} />
+      <Screen review={view === 'review'} setMode={setMode} />
       {/* Each change of screen cuts to black and fades in; entering battle takes longer. */}
       <div key={onBattlefield ? 'battle' : view} className={`curtain ${onBattlefield ? 'to-battle' : ''}`} />
       {ui.intel && <IntelOverlay />}

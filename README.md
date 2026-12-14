@@ -2,6 +2,9 @@
 
 React + Vite port of the single-file `Triple_Frontier_Field_Intelligence.html`.
 
+See [Multiplayer and publishing](MULTIPLAYER.md) for the ranked lobby, deckbuilder,
+shared card editing, campaign checkpoints, Firebase and GitHub Pages.
+
 ```bash
 npm install
 npm run dev      # http://localhost:5173
