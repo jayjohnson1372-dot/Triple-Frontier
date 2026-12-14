@@ -25,6 +25,12 @@ Keep editing the six columns of each row in [src/data.js](src/data.js). A card I
 
 A new match uses the current rules. Finish active series before changing game mechanics, card IDs or starter lists. A refresh replays committed orders with the installed version, so balance changes mid-match can affect the replay.
 
+## Prebuilt decks
+
+The lobby reads `DECKS` in [catalog.js](src/multiplayer/engine/catalog.js). Each entry supplies a name, a strategy and an ordered list of 16 card IDs. The `features` table in [online.js](src/multiplayer/client/online.js) chooses the featured card and strategy label. The editor also offers two extra templates under `BUILD_TEMPLATES`.
+
+Changing a description or the featured card only requires a site build. To add a new preset, give it a unique ID, add that ID to `tf2Deck` in the V2 rules and publish the updated list before deploying the game. Update the preset count in the browser and catalog tests. Keep IDs and card order stable for active matches. Public decks use their saved roster and do not need per-deck rule changes.
+
 ## Play and saves
 
 - The solo campaign follows Jay's 16 operations, enemy tiers, map and depot. The game saves checkpoints between operations on the current browser. An interrupted battle restarts from its preceding checkpoint.
