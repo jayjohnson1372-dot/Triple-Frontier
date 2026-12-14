@@ -130,6 +130,7 @@ export default function Depot() {
                     data-id={id}
                     style={{ '--deal': i }}
                   >
+                    <span className="recruit-cost" aria-label={`Recruit cost ${recruitCost} stars`}><Star /> {recruitCost}</span>
                     {counters(id, nextType) && (
                       <span className="crate-ribbon">✦ Good vs {TYPE_NAMES[nextType]}</span>
                     )}

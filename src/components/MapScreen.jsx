@@ -24,9 +24,9 @@ const regions = ['Normandy', 'Normandy', 'Normandy', 'Normandy', 'Northern Franc
 // The company's route winds across the battlefield from its western base.
 const base = [15, 66];
 const positions = [
-  [23, 55], [28, 71], [33, 56], [38, 70], [42, 52], [46, 65],
-  [50, 50], [54, 62], [57, 46], [61, 59], [63, 39], [68, 51],
-  [72, 35], [76, 50], [81, 36], [85, 48],
+  [23, 55], [28, 69], [34, 62], [39, 48], [43, 58], [49, 66],
+  [52, 52], [57, 43], [60, 54], [65, 62], [67, 47], [72, 38],
+  [76, 52], [79, 42], [83, 33], [87, 46],
 ];
 let seenBattle = null;
 let seenCampaign = null;
@@ -67,7 +67,7 @@ export default function MapScreen() {
 
       <div className="hqmap">
         <div className="mapcanvas campaign-table" style={{ backgroundImage: `url('${builtMap}')` }}>
-          <HqBar /><button className="btn map-depot-return" onClick={() => imm('return-depot')}>Supply Depot ▸</button>
+          <HqBar />{S.battle > 0 && <button className="btn map-depot-return" onClick={() => imm('return-depot')}>Supply Depot ▸</button>}
           <button className="map-field-notebook" onClick={() => setOverlay('guide', true)} aria-label="Open field guide and unit encyclopedia" title="Open field guide">
             <img src={notebook} alt="" draggable="false" />
           </button>
@@ -100,7 +100,7 @@ export default function MapScreen() {
             const active = i === current;
             const stars = S.history[i]?.stars ?? 0;
             const isNew = (advanced || introduction) && active;
-            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''} tier-${Math.min(4, 1 + Math.floor(i / 5))}`}
+            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''} ${active && S.trainingStep === 'map-banner' ? 'tutorial-highlight' : ''} tier-${Math.min(4, 1 + Math.floor(i / 5))}`}
               style={{ left: `${x}%`, top: `${y}%`, '--banner-delay': `${marchMs + 80}ms` }} onClick={() => { if (S.trainingStep === 'map-banner' || S.trainingStep === 'map-travel') setTrainingStep('intel-hint'); imm('pick', i); imm('intel'); }} disabled={!active}
               aria-label={`${active ? 'View enemy intelligence' : 'Completed battle'} · ${regions[i]} · ${opNames[mapIndex(i)]}`}
               title={`${regions[i]} · ${opNames[mapIndex(i)]}`}>

@@ -852,3 +852,6 @@
 .report-scene{background:linear-gradient(#16181066,#17150f88),url('./assets/img/campaign/report-battlefield.png') center/cover no-repeat}
 /* Trim the pale rectangular edge of newspaper scans. */
 .report-front-image{clip-path:inset(1% 1% 1% 1%)}
+.depot .recruit-cost{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto 5px;padding:3px 10px;background:#2c3023e8;color:#ffe2a7;font:bold 16px Arial,sans-serif;border:1px solid #bda46d;width:max-content}
+.depot .recruit-cost img{width:22px;height:22px;object-fit:contain}
+.depot .crate-ribbon{top:35px}

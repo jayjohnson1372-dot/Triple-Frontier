@@ -45,3 +45,24 @@ main.warboard{grid-template-rows:minmax(95px,19dvh) minmax(0,1fr) minmax(95px,19
 /* Give the player's cards more room while retaining all seven slots. */
 main.warboard{grid-template-rows:minmax(80px,15dvh) minmax(0,1fr) minmax(125px,25dvh)!important}
 .warboard .battle-player-row .battle-hand-row{padding:2px}
+/* The pile column sits left of the three fronts; both hands align with the fronts. */
+.warboard .battle-row{grid-template-columns:clamp(70px,9vw,125px) minmax(0,1fr) clamp(90px,11vw,170px)}
+.warboard .battle-row .battle-hand-row,.warboard .battle-player-row .review-lower{grid-column:2;grid-template-columns:minmax(0,1fr)}
+.warboard .battle-row .battle-status,.warboard .battle-row .battle-actions{grid-column:3}
+.warboard .wb-middle{grid-template-columns:clamp(70px,9vw,125px) minmax(0,1fr) clamp(90px,11vw,170px)!important}
+.warboard .battle-piles{grid-column:1;grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0}
+.warboard .battle-piles .battle-pile{height:24%;width:auto;max-width:100%;flex:none}
+.warboard .wb-fronts{grid-column:2;grid-row:1}
+.warboard .battle-player-row,.warboard .battle-player-row .battle-hand-row,.warboard .battle-hand-row .wb-bottom,.warboard .battle-hand-row .wb-bottom:not(.review-lower) .wb-hand,.warboard .battle-hand-row .wb-hand .card{overflow:visible!important}
+.warboard .battle-player-row{position:relative;z-index:5}
+@media(max-width:700px){.warboard .battle-row,.warboard .wb-middle{grid-template-columns:65px minmax(0,1fr) 75px!important;gap:3px}}
+/* Location sheets contain their own illustrated labels. */
+.warboard .wb-terrain .terrain-accessible-name{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+/* The card piles share the right rail with the turn and order controls. */
+.warboard .battle-row,.warboard .wb-middle{grid-template-columns:minmax(0,1fr) clamp(90px,11vw,170px)!important}
+.warboard .battle-row .battle-hand-row,.warboard .battle-player-row .review-lower{grid-column:1}
+.warboard .battle-row .battle-status,.warboard .battle-row .battle-actions{grid-column:2}
+.warboard .wb-fronts{grid-column:1;grid-row:1}
+.warboard .battle-piles{grid-column:2;grid-row:1}
+.warboard .wb-terrain .terrain-control{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap}
+@media(max-width:700px){.warboard .battle-row,.warboard .wb-middle{grid-template-columns:minmax(0,1fr) 75px!important}}

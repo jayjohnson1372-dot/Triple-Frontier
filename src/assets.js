@@ -23,3 +23,7 @@ export { default as depotAmbienceUrl } from './assets/audio/ambience-depot.mp3';
 export { default as pingUrl } from './assets/audio/ping.mp3';
 export { default as mapRadioUrl } from './assets/audio/map-radio.mp3';
 export { default as mapRainUrl } from './assets/audio/map-rain.mp3';
+import locationSheet1 from './assets/img/locations/locations-1.png';
+import locationSheet2 from './assets/img/locations/locations-2.png';
+import locationSheet3 from './assets/img/locations/locations-3.png';
+export const locationSheets = [locationSheet1, locationSheet2, locationSheet3];

@@ -72,9 +72,9 @@ function Front({ l, phase, sel, remain, review, focus, tally }) {
         <div className="wb-power enemy-power" title="Enemy power"><Ticker value={e} /></div>
         <div className="wb-slots enemy-slots"><Slots s={1} l={l} phase={phase} /></div>
       </div>
-      <div className="wb-terrain" style={{ backgroundImage: `url(${art[l][1]})` }}>
-        <h2>{names[l]}</h2>
-        <span>
+      <div className="wb-terrain" style={{ backgroundImage: `url(${art[l][1]})`, backgroundSize: '300% 400%', backgroundPosition: `${(art[l][2] % 3) * 50}% ${Math.floor(art[l][2] / 3) * (100 / 3)}%` }}>
+        <h2 className="terrain-accessible-name">{names[l]}</h2>
+        <span className="terrain-control">
           {hidden ? 'REVEALING…' : p === e ? 'CONTESTED' : p > e ? 'SECURED' : 'ENEMY CONTROL'}
           {tactical ? ' · ' + S.mods[l].n : ''}
         </span>
@@ -240,13 +240,14 @@ export default function Board({ review = false }) {
   return (
     <>
       <main className="warboard">
+        <SettingsButton className="hq-menu-toggle" title="Settings">☰</SettingsButton>
         <div className="battle-row battle-enemy-row">
-          <div className="battle-hand-row"><Pile side={1} /><EnemyHand /></div>
-          <aside className="battle-status"><div className="turn-plate"><SettingsButton className="settings-mini" title="Settings">⚙</SettingsButton>TURN <b>{S.round} / 7</b></div><div className="supply-art" style={{ backgroundImage: `url(${supplyCrate})` }} aria-label={`${remain} supply remaining`}><small>SUPPLY</small><b><Ticker value={remain} /></b></div></aside>
+          <div className="battle-hand-row"><EnemyHand /></div>
+          <aside className="battle-status"><div className="turn-plate">TURN <b>{S.round} / 7</b></div><div className="supply-art" style={{ backgroundImage: `url(${supplyCrate})` }} aria-label={`${remain} supply remaining`}><small>SUPPLY</small><b><Ticker value={remain} /></b></div></aside>
         </div>
-        <div className="wb-middle"><div className="wb-fronts">{names.map((_, l) => <Front key={l} l={l} phase={phase} sel={sel} remain={remain} review={review} focus={focus === l} tally={tallyOf(l)} />)}</div><aside className="battle-discards" aria-label="Discard piles"><Pile side={1} discard /><Pile side={0} discard /></aside></div>
+        <div className="wb-middle"><aside className="battle-piles" aria-label="Draw and discard piles"><Pile side={1} discard /><Pile side={1} /><Pile side={0} /><Pile side={0} discard /></aside><div className="wb-fronts">{names.map((_, l) => <Front key={l} l={l} phase={phase} sel={sel} remain={remain} review={review} focus={focus === l} tally={tallyOf(l)} />)}</div></div>
         <div className="battle-row battle-player-row">
-          {review ? <ReviewSummary tallying={tally < 3} onSkip={finishTally} /> : <div className="battle-hand-row"><Pile side={0} /><Hand phase={phase} sel={sel} remain={remain} /></div>}
+          {review ? <ReviewSummary tallying={tally < 3} onSkip={finishTally} /> : <div className="battle-hand-row"><Hand phase={phase} sel={sel} remain={remain} /></div>}
           <aside className="battle-actions" aria-label="Battle orders"><button className="wb-deploy" onClick={() => act(phase === 'resolve' ? 'skip' : 'reveal')} disabled={!['deploy', 'resolve'].includes(phase) || (phase === 'resolve' && (S.fast || !!S.pending))} style={review ? { display: 'none' } : undefined}>{phase === 'resolved' ? 'RESOLVING…' : phase === 'resolve' ? 'SKIP »' : 'DEPLOY »'}</button><button className="btn" onClick={() => act('undo')} disabled={review || phase !== 'deploy' || !S.q[0].length}>UNDO ORDER</button></aside>
         </div>
         {intro && !ui.tutorial && !(S.trainingStep?.startsWith('battle-card') || S.trainingStep === 'battle-control') && <BattleIntro onDone={() => setIntro(false)} setFocus={setFocus} />}

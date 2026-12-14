@@ -20,7 +20,6 @@ export default function Report() {
   const base = Math.max(0, S.stars - earned);
   const [displayStars, setDisplayStars] = useState(() => reducedMotion() ? S.stars : base);
   const [showAwards, setShowAwards] = useState(() => reducedMotion());
-  const [done, setDone] = useState(() => reducedMotion());
   const awardsRef = useRef(null);
   // Alternate publishers while always matching the actual battle outcome.
   const alternate = S.battle % 2 === 0;
@@ -64,7 +63,6 @@ export default function Report() {
     }
     after(() => {
       setDisplayStars(S.stars);
-      setDone(true);
       // Give the player the newspaper for as long as they want before training resumes.
       if (S.trainingStep !== 'post-lives') setOverlay('reportAnimating', false);
     }, earned ? 1900 + (earned - 1) * 320 + 1050 : 1650);
@@ -86,7 +84,7 @@ export default function Report() {
             <b>{earned ? `${earned} STAR${earned === 1 ? '' : 'S'} EARNED` : 'NO STARS EARNED'}</b>
             {earned > 0 && <div className="reward-stars" aria-hidden="true">{Array.from({ length: earned }, (_, i) => <span className="reward-star" key={i}><Star /></span>)}</div>}
           </div>
-          <button className="btn primary" disabled={!done} onClick={() => {
+          <button className="btn primary" onClick={() => {
             if (S.trainingStep === 'post-lives' && ui.reportAnimating) setOverlay('reportAnimating', false);
             else imm(end ? 'new' : 'depot');
           }}>{S.trainingStep === 'post-lives' && ui.reportAnimating ? 'Continue to briefing' : end ? 'Start new campaign' : 'Proceed to Supply Depot'} ▸</button>

@@ -8,7 +8,7 @@ import {
   D, rows, modifiers, enemyTiers,
   CAMPAIGN_LENGTH, STARTER_DECK, BASE_RECRUITS,
 } from './data.js';
-import { A, extraTerrain } from './assets.js';
+import { locationSheets } from './assets.js';
 import { audioState, soundCue, playPing } from './audio.js';
 import { reducedMotion } from './fx.js';
 import { prefs, speedFactor } from './prefs.js';
@@ -42,12 +42,17 @@ export const ui = { intel: false, settings: false, tutorial: false, guide: false
 
 let uid = 0;
 
-const terrainSets = [
-  [['Ruined Village', extraTerrain[0]], ['River Crossing', extraTerrain[1]], ['Woodland Trenches', extraTerrain[2]]],
-  [['Bombed Town', A.village], ['Stone Bridge', A.bridge], ['Forward Airfield', A.airfield]],
+const locationNames = [
+  'River Crossing', 'Train Yard', 'Coastal Defense', 'Forest Ambush', 'Village Ruins', 'Airfield',
+  'Factory Complex', 'Hill 412', 'River Docks', 'Snowbound Pass', 'Desert Outpost', 'City Offensive',
+  'Mountain Stronghold', 'Railway Junction', 'Beach Landing', 'Farmland', 'Canyon Pass', 'Oil Refinery',
+  'Bunker Line', 'Bridgehead', 'Airfield Raid', 'Town Square', 'Frozen Front', 'Jungle Outpost',
+  'Ruined Cathedral Square', 'Power Plant', 'Canal Locks', 'Quarry', 'Lighthouse Point', 'Radar Station',
+  'Bridge Ruins', 'Munitions Depot', 'Frozen River', 'Volcanic Ridge', 'Tea Plantation', 'Desert Airstrip',
 ];
-/** [name, imageUrl] for each front of the current battle. */
-export const terrainArt = () => terrainSets[(Math.max(S.battle, 1) - 1) % terrainSets.length];
+export const locationPool = locationNames.map((name, index) => [name, locationSheets[Math.floor(index / 12)], index % 12]);
+/** The selected locations remain fixed for the whole battle and its report. */
+export const terrainArt = () => S.locations || locationPool.slice(0, 3);
 
 // ---------------------------------------------------------------- helpers
 
@@ -88,7 +93,10 @@ function draw(s, n) {
 // ---------------------------------------------------------------- campaign
 
 function campaignStages() {
-  return [...enemyTiers.slice(0, 3).flatMap((tier) => shuffle(tier)), shuffle(enemyTiers[3])[0]];
+  const first = shuffle(enemyTiers[0]).slice(0, 5);
+  const second = shuffle(enemyTiers[1]).slice(0, 5);
+  const third = shuffle(enemyTiers[2]).slice(0, 6);
+  return [...first, ...second, ...third];
 }
 
 export const stage = () => stages[Math.min(Math.max(S.battle - 1, 0), CAMPAIGN_LENGTH - 1)];
@@ -103,7 +111,7 @@ export function start(newCampaign = false) {
   try { saved = !newCampaign && JSON.parse(localStorage.getItem(orderKey)); } catch { /* storage unavailable */ }
   const restored = Array.isArray(saved) && saved.length === CAMPAIGN_LENGTH ? saved.map((name) => allStages.find((v) => v.n === name)) : [];
   const validOrder = restored.length === CAMPAIGN_LENGTH && restored.every((entry, i) =>
-    entry && enemyTiers[Math.min(3, Math.floor(i / 5))].includes(entry)) && new Set(saved).size === CAMPAIGN_LENGTH;
+    entry && enemyTiers[Math.min(2, Math.floor(i / 5))].includes(entry)) && new Set(saved).size === CAMPAIGN_LENGTH;
   stages = validOrder ? restored : campaignStages();
   try { localStorage.setItem(orderKey, JSON.stringify(stages.map((v) => v.n))); } catch { /* storage unavailable */ }
   stages.forEach((v, i) => (v.mapId = i));
@@ -131,6 +139,7 @@ export function start(newCampaign = false) {
 function battle() {
   S.battle++;
   if (stage()) { S.encountered.add(stage().n); try { localStorage.setItem(encounterKey, JSON.stringify([...S.encountered])); } catch { /* storage may be unavailable */ } }
+  S.locations = shuffle(locationPool).slice(0, 3);
   terrainArt().forEach(([n], l) => (names[l] = n));
   S.dingosDone = false;
   S.decks[1] = stage().d.filter((id) => D[id]);
@@ -1082,7 +1091,7 @@ export function imm(name, key) {
     }
     case 'depot': S.depotOpen = true; rememberCards(S.offers); break;
     case 'return-depot':
-      if (S.phase === 'map') {
+      if (S.phase === 'map' && S.battle > 0) {
         S.phase = 'draft'; S.depotOpen = true; S.rerolls ??= 0; S.purchases ??= 0;
         S.offers ??= rewardOffers(); S.removing = false; rememberCards(S.offers);
       }

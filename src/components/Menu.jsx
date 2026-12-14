@@ -6,9 +6,9 @@ export default function Menu() {
   return (
     <div className="opening-map" style={{ backgroundImage: `url('${builtMap}')` }}>
       <div className="opening-title">
-        <small>ALLIED EXPEDITIONARY FORCE · 1944–45</small>
+        
         <h1>TRIPLE FRONTIER</h1>
-        <p>16 operations · 3 fronts · 1 campaign</p>
+        
       </div>
       <div className="opening-actions">
         <button className="btn primary" onClick={() => imm('enter')}>
