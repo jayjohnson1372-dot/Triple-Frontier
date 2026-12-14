@@ -65,7 +65,11 @@ export default function MapScreen() {
 
       <div className="hqmap">
         <div className="mapcanvas campaign-table" style={{ backgroundImage: `url('${builtMap}')` }}>
-          <HqBar />{S.battle > 0 && <button className="btn map-depot-return" onClick={() => imm('return-depot')}>Supply Depot ▸</button>}
+          <HqBar />
+          <nav className="map-navigation" aria-label="Campaign navigation">
+            {!waitingForOrders && <button type="button" className="btn" onClick={() => imm('menu')}>Main menu</button>}
+            {S.battle > 0 && <button className="btn map-depot-return" onClick={() => imm('return-depot')}>Supply Depot ▸</button>}
+          </nav>
           <button className="map-field-notebook" onClick={() => setOverlay('guide', true)} aria-label="Open field guide and unit encyclopedia" title="Open field guide">
             <img src={notebook} alt="" draggable="false" />
           </button>
