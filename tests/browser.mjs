@@ -6,7 +6,7 @@ import { CARDS } from '../src/multiplayer/engine/catalog.js';
 
 const server = await preview({ preview: { host:'127.0.0.1', port:4173, strictPort:true } });
 const browser = await chromium.launch({channel:'chrome'});
-const url = 'http://127.0.0.1:4173/';
+const url = 'http://127.0.0.1:4173' + (process.env.VITE_BASE_PATH || '/');
 try {
   for (const [width, height] of [[1280,800],[390,844],[844,390]]) {
     const page = await browser.newPage({viewport:{width,height}});

@@ -1,4 +1,4 @@
-name: Triple Frontier
+name: Triple Frontier checks
 on:
   push:
     branches: [main, integration/ranked-multiplayer]
@@ -12,8 +12,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    outputs:
-      pages: ${{ steps.host.outputs.pages }}
+    env:
+      VITE_BASE_PATH: /Triple-Frontier/
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,31 +37,3 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/emulator" --no-save firebase-tools@15.26.0
           node scripts/emulator-config.mjs
           "$RUNNER_TEMP/emulator/node_modules/.bin/firebase" emulators:exec --project demo-triple-frontier --config .emulators/firebase.json --only auth,firestore "node tests/online-browser.mjs"
-      - id: host
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          enabled=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.has_pages')
-          echo "pages=$enabled" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-pages-artifact@v3
-        if: steps.host.outputs.pages == 'true'
-        with:
-          path: dist
-  publish:
-    needs: verify
-    if: needs.verify.outputs.pages == 'true'
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
-    runs-on: ubuntu-latest
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4

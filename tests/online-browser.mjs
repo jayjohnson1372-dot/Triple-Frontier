@@ -19,7 +19,8 @@ async function commander(name,width,height) {
       (u.origin === 'https://www.gstatic.com' && u.pathname.startsWith('/firebasejs/'));
     return allowed ? route.continue() : route.abort();
   });
-  await page.goto('http://127.0.0.1:4173/?online=1&emulators=1',{waitUntil:'domcontentloaded'});
+  const site = 'http://127.0.0.1:4173' + (process.env.VITE_BASE_PATH || '/');
+  await page.goto(site+'?online=1&emulators=1',{waitUntil:'domcontentloaded'});
   await page.locator('.tf-rating').waitFor();
   await page.locator('[data-tf-input=name]').fill(name);
   return page;
