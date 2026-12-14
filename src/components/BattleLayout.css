@@ -66,3 +66,5 @@ main.warboard{grid-template-rows:minmax(80px,15dvh) minmax(0,1fr) minmax(125px,2
 .warboard .battle-piles{grid-column:2;grid-row:1}
 .warboard .wb-terrain .terrain-control{position:absolute;bottom:0;left:50%;transform:translateX(-50%);white-space:nowrap}
 @media(max-width:700px){.warboard .battle-row,.warboard .wb-middle{grid-template-columns:minmax(0,1fr) 75px!important}}
+/* Keep the enemy hand's sizing reference stable as cards are discarded. */
+.warboard .enemy-hand > div{width:100%;min-width:0}

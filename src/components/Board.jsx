@@ -191,7 +191,7 @@ function Pile({ side, discard = false }) {
   const pile = discard ? S.destroyed[side] : S.pile[side];
   const top = discard ? pile[pile.length - 1] : null;
   const label = `${side ? 'Enemy' : 'Your'} ${discard ? 'discard' : 'draw deck'}: ${pile.length} cards`;
-  const content = <><span className="pile-caption">{discard ? 'DISCARD' : 'DECK'} · {pile.length}</span><span className="pile-card-face">{top ? <CardImage id={top.id} /> : !discard && pile.length ? <CardBack /> : <span className="pile-empty" aria-hidden="true" />}</span></>;
+  const content = <><span className="pile-caption">{discard ? 'DISCARD' : 'DECK'} · {pile.length}</span><span className="pile-card-face">{top ? <CardImage id={top.id} currentPower={D[top.id].p + (top.bonus || 0)} /> : !discard && pile.length ? <CardBack /> : <span className="pile-empty" aria-hidden="true" />}</span></>;
   if (discard) return <button className="battle-pile discard-pile" aria-label={label} title={label} onClick={() => act('discard-view', side)}>{content}</button>;
   if (!side) return <button className="battle-pile draw-pile" aria-label={label} title="View your roster" onClick={() => act('deck')}>{content}</button>;
   return <div className="battle-pile draw-pile" aria-label={label} role="img">{content}</div>;

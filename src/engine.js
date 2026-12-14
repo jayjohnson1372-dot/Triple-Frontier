@@ -230,6 +230,16 @@ export function power(u, s, l) {
   return p;
 }
 
+/** Current value of a visible card, including location effects while it is in play. */
+export function visiblePower(u) {
+  for (let side = 0; side < (S.board?.length ?? 0); side++) {
+    for (let lane = 0; lane < S.board[side].length; lane++) {
+      if (S.board[side][lane].includes(u)) return power(u, side, lane);
+    }
+  }
+  return def(u).p + (u.bonus || 0);
+}
+
 export const total = (s, l) =>
   S.board[s][l].reduce((n, u) => n + power(u, s, l), 0) +
   3 * S.board[s].reduce((n, a, k) => n + (k === l ? 0 : a.filter((v) => v.id === 'rocket').length), 0);
@@ -1046,10 +1056,10 @@ export function act(name, key) {
     case 'continue': continueCampaign(); break;
     case 'restart': start(); break;
     case 'discard-view': S.discardView = n; break;
-    case 'preview': S.preview = key; break;
+    case 'preview': S.preview = key; S.previewPower = undefined; break;
     case 'deck': S.viewDeck = true; break;
     case 'close':
-      if (S.preview) S.preview = null;
+      if (S.preview) { S.preview = null; S.previewPower = undefined; }
       else {
         S.viewDeck = false;
         delete S.discardView;
@@ -1113,8 +1123,9 @@ export function selectCard(u) {
   render();
 }
 
-export function previewCard(id) {
+export function previewCard(id, currentPower) {
   S.preview = id;
+  S.previewPower = currentPower;
   render();
 }
 

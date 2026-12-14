@@ -10,10 +10,8 @@ import bullet from '../assets/img/campaign/life-bullet.png';
 import groundBanner from '../assets/img/campaign/enemy-ground.png';
 import armoredBanner from '../assets/img/campaign/enemy-armored.png';
 import airBanner from '../assets/img/campaign/enemy-air.png';
-import commandBanner from '../assets/img/campaign/enemy-high-command.png';
 
-function bannerFor(stage, index) {
-  if (index === CAMPAIGN_LENGTH - 1) return commandBanner;
+function bannerFor(stage) {
   const counts = { G: 0, A: 0, F: 0 };
   stage?.d.forEach((id) => { if (D[id]) counts[D[id].t]++; });
   const dominant = Object.keys(counts).reduce((best, type) => counts[type] > counts[best] ? type : best, 'G');
@@ -22,11 +20,11 @@ function bannerFor(stage, index) {
 const regions = ['Normandy', 'Normandy', 'Normandy', 'Normandy', 'Northern France', 'Northern France', 'Northern France', 'Belgium', 'Belgium', 'Belgium', 'Netherlands', 'Netherlands', 'Western Germany', 'Western Germany', 'Western Germany', 'Ruhr'];
 
 // The company's route winds across the battlefield from its western base.
-const base = [15, 66];
+const base = [15, 62];
 const positions = [
-  [23, 55], [28, 69], [34, 62], [39, 48], [43, 58], [49, 66],
-  [52, 52], [57, 43], [60, 54], [65, 62], [67, 47], [72, 38],
-  [76, 52], [79, 42], [83, 33], [87, 46],
+  [22, 59], [27, 64], [32, 57], [37, 56], [42, 50], [47, 60],
+  [52, 54], [57, 64], [62, 57], [66, 68], [70, 62], [74, 72],
+  [78, 66], [82, 76], [86, 70], [90, 82],
 ];
 let seenBattle = null;
 let seenCampaign = null;
@@ -100,11 +98,11 @@ export default function MapScreen() {
             const active = i === current;
             const stars = S.history[i]?.stars ?? 0;
             const isNew = (advanced || introduction) && active;
-            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''} ${active && S.trainingStep === 'map-banner' ? 'tutorial-highlight' : ''} tier-${Math.min(4, 1 + Math.floor(i / 5))}`}
+            return <button key={i} className={`operation-banner ${done ? 'done' : 'active'} ${isNew ? 'arriving' : ''} ${active && S.trainingStep === 'map-banner' ? 'tutorial-highlight' : ''} tier-${Math.min(3, 1 + Math.floor(i / 5))}`}
               style={{ left: `${x}%`, top: `${y}%`, '--banner-delay': `${marchMs + 80}ms` }} onClick={() => { if (S.trainingStep === 'map-banner' || S.trainingStep === 'map-travel') setTrainingStep('intel-hint'); imm('pick', i); imm('intel'); }} disabled={!active}
               aria-label={`${active ? 'View enemy intelligence' : 'Completed battle'} · ${regions[i]} · ${opNames[mapIndex(i)]}`}
               title={`${regions[i]} · ${opNames[mapIndex(i)]}`}>
-              <img className="banner-art" src={bannerFor(stages[i], i)} alt="" draggable="false" />
+              <img className="banner-art" src={bannerFor(stages[i])} alt="" draggable="false" />
               {done && <span className="banner-label"><Star /> {stars}</span>}
             </button>;
           })}

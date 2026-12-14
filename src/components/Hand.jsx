@@ -120,13 +120,13 @@ function HandCard({ u, delay, selected, poor, canDrag }) {
       }}
       onContextMenu={(ev) => {
         ev.preventDefault();
-        previewCard(u.id);
+        previewCard(u.id, d.p + (u.bonus || 0));
       }}
     >
       {/* The hover/selected lift moves this inner layer only. Moving the button itself would
           slide it out from under the pointer at its edges and make it jitter. */}
       <span className="card-lift">
-        <CardImage id={u.id} />
+        <CardImage id={u.id} currentPower={d.p + (u.bonus || 0)} />
       </span>
     </motion.button>
   );

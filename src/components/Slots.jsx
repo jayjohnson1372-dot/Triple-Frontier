@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react';
-import { S, def, power, act, currentView } from '../engine.js';
+import { S, def, power, act, currentView, previewCard } from '../engine.js';
 import {
   flyCard, flipUp, faceDown, revealPulse, takePlayerSource, enemyHandRect,
   leaveBoard, powerPop, rememberBoardRect, takeBoardSource,
@@ -79,11 +79,11 @@ function BoardSlot({ u, s, l, phase }) {
       ref={ref}
       data-u={u.u}
       className={`slot flip-slot ${resolving ? 'resolving' : ''}`}
-      onClick={() => act('preview', u.id)}
+      onClick={() => previewCard(u.id, pw)}
     >
       <div className="flip-inner" style={faceDownNow ? { transform: 'rotateY(180deg)' } : undefined}>
         <div className="flip-face flip-front">
-          <CardImage id={u.id} />
+          <CardImage id={u.id} currentPower={pw} />
           <strong>{pw}</strong>
         </div>
         <div className="flip-face flip-back"><CardBack /></div>
@@ -103,8 +103,8 @@ function QueuedSlot({ u, enemyIndex }) {
     else flyCard(ref.current, enemyHandRect(), { delay: enemyIndex * 150 });
   }, []);
   return (
-    <div ref={ref} className="slot" onClick={() => act('preview', u.id)}>
-      <CardImage id={u.id} />
+    <div ref={ref} className="slot" onClick={() => previewCard(u.id, def(u).p + (u.bonus || 0))}>
+      <CardImage id={u.id} currentPower={def(u).p + (u.bonus || 0)} />
       <strong>•</strong>
     </div>
   );

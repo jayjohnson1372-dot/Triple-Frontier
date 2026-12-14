@@ -855,3 +855,11 @@
 .depot .recruit-cost{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto 5px;padding:3px 10px;background:#2c3023e8;color:#ffe2a7;font:bold 16px Arial,sans-serif;border:1px solid #bda46d;width:max-content}
 .depot .recruit-cost img{width:22px;height:22px;object-fit:contain}
 .depot .crate-ribbon{top:35px}
+/* Replace the printed power with the live value when this copy has changed. */
+.card-power-art{display:block;position:relative;height:100%;max-width:100%;aspect-ratio:5/7;margin:auto;container-type:inline-size}
+.card-power-art .original-card{display:block;width:100%;height:100%;object-fit:contain}
+.card-power-value{position:absolute;z-index:2;top:3.2%;right:2.8%;width:17%;height:11%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#c0c2b1,#777a6d 50%,#b7b6a4);border:2px solid #302c22;box-shadow:inset 0 0 0 1px #dad8c4,0 1px 2px #0009;clip-path:polygon(18% 0,82% 0,100% 18%,100% 82%,82% 100%,18% 100%,0 82%,0 18%);font:900 18cqw/1 Impact,'Arial Black',sans-serif;letter-spacing:-.04em;color:#152b19;text-shadow:1px 1px #d8d6bc;pointer-events:none}
+.card-power-value.decreased{color:#66221c}
+.card-view .card-power-art{height:min(62vh,470px);width:auto;flex:none}
+.card-view .card-power-art .original-card.preview{width:100%!important;height:100%!important;max-width:none}
+@media(max-height:650px){.card-view .card-power-art{height:min(70vh,400px)}}

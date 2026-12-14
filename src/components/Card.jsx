@@ -1,19 +1,16 @@
 import { A, cardBack } from '../assets.js';
 import { D } from '../data.js';
 
-export function CardImage({ id, className = '' }) {
-  return (
-    <img
-      className={`original-card ${className}`}
-      src={A[id]}
-      alt={D[id].n}
-      decoding="async"
-      draggable={false}
-    />
-  );
+export function CardImage({ id, className = '', currentPower }) {
+  const changed = Number.isFinite(currentPower) && currentPower !== D[id].p;
+  const image = <img className={`original-card ${className}`} src={A[id]} alt={D[id].n}
+    decoding="async" draggable={false} />;
+  if (!changed) return image;
+  return <span className="card-power-art">{image}<span className={`card-power-value ${currentPower > D[id].p ? 'increased' : 'decreased'}`}
+    aria-label={`Current power ${currentPower}`} title={`Current power: ${currentPower} (base ${D[id].p})`}>{currentPower}</span></span>;
 }
 
-export function Card({ id, className = '', onClick, onContextMenu, disabled }) {
+export function Card({ id, className = '', currentPower, onClick, onContextMenu, disabled }) {
   return (
     <button
       className={`card ${className}`}
@@ -22,7 +19,7 @@ export function Card({ id, className = '', onClick, onContextMenu, disabled }) {
       onContextMenu={onContextMenu}
       disabled={disabled}
     >
-      <CardImage id={id} />
+      <CardImage id={id} currentPower={currentPower} />
     </button>
   );
 }

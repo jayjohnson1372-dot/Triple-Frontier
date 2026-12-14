@@ -4,7 +4,7 @@ import { D, TYPE_NAMES } from '../data.js';
 import { cardBack } from '../assets.js';
 import { reducedMotion } from '../fx.js';
 import { stampCue } from '../audio.js';
-import { S, names, act } from '../engine.js';
+import { S, names, act, previewCard, visiblePower } from '../engine.js';
 import { Card, CardImage } from './Card.jsx';
 
 const TYPES = ['G', 'F', 'A'];
@@ -146,14 +146,14 @@ function CardView({ id }) {
         <button className="view-step prev" onClick={() => step(-1)} aria-label="Previous card">‹</button>
       )}
       <div className="card-view-body">
-        <CardImage id={id} className="preview" />
+        <CardImage id={id} className="preview" currentPower={S.previewPower} />
         <div className="card-view-info">
           <small>{at >= 0 ? `Army roster · ${at + 1} of ${order.length}` : 'Unit dossier'}</small>
           <h2>{d.n}</h2>
           <span className={`type-chip type-${d.t}`}>{TYPE_NAMES[d.t]} unit</span>
           <div className="stat-boxes">
             <div><span>Supply</span><b>{d.c}</b></div>
-            <div><span>Power</span><b>{d.p}</b></div>
+            <div><span>Power</span><b>{S.previewPower ?? d.p}</b></div>
           </div>
           <p className="card-view-ability">{d.a || 'No special ability.'}</p>
           <p className="card-view-owned">{n ? <>In your army: <b>× {n}</b></> : 'Not in your army'}</p>
@@ -186,7 +186,7 @@ export default function GameModal() {
         <h2>{side ? 'ENEMY' : 'PLAYER'} DISCARD · {pile.length}</h2>
         <div className="hand">
           {pile.length
-            ? pile.map((u) => <Card key={u.u} id={u.id} onClick={() => act('preview', u.id)} />)
+            ? pile.map((u) => <Card key={u.u} id={u.id} currentPower={D[u.id].p + (u.bonus || 0)} onClick={() => previewCard(u.id, D[u.id].p + (u.bonus || 0))} />)
             : 'Discard pile is empty.'}
         </div>
         <button className="btn" onClick={() => act('close')}>Close</button>
@@ -215,7 +215,7 @@ export default function GameModal() {
             typeof v === 'number' ? (
               <button key={i} className="btn choice" onClick={() => act('resolve', i)}>{names[v]}</button>
             ) : (
-              <Card key={v.u} id={v.id} onClick={() => act('resolve', i)} />
+              <Card key={v.u} id={v.id} currentPower={visiblePower(v)} onClick={() => act('resolve', i)} />
             ),
           )}
         </div>

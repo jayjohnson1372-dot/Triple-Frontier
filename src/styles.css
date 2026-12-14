@@ -179,8 +179,6 @@ header{padding:5px 10px;min-height:52px}header h1{font-size:clamp(18px,2vw,30px)
 .dossier-banner{clip-path:none!important}
 /* Stronger path and distinct palette for each campaign difficulty. */
 .route-line{stroke-width:5px!important;stroke-dasharray:9px 8px!important}
-.operation-banner.tier-2 .banner-art{filter:hue-rotate(135deg) saturate(1.25) brightness(.95) drop-shadow(2px 3px 1px #1d160dbb)!important}
-.operation-banner.tier-3 .banner-art{filter:sepia(.35) hue-rotate(305deg) saturate(1.7) brightness(.87) drop-shadow(2px 3px 1px #1d160dbb)!important}
 .operation-banner.tier-4 .banner-art{width:clamp(78px,8vw,118px)}
 /* The notebook and three identical cartridges are interactive map objects. */
 .map-field-notebook{position:absolute;z-index:5;top:1%;right:1%;width:19%;height:27%;padding:0;border:0;background:transparent;cursor:pointer;filter:drop-shadow(3px 5px 4px #000a);transition:filter .2s,transform .2s}
@@ -241,3 +239,6 @@ header{padding:5px 10px;min-height:52px}header h1{font-size:clamp(18px,2vw,30px)
 .map-banner-prompt{position:fixed!important;top:auto!important;bottom:26%!important;left:27%!important;right:auto!important;width:min(330px,38vw)!important;transform:none!important;z-index:12}
 .operation-banner.tutorial-highlight{z-index:10;filter:drop-shadow(0 0 8px #fff7a7) drop-shadow(0 0 16px #ffc846);animation:banner-guidance 1.3s ease-in-out infinite alternate}
 @keyframes banner-guidance{from{filter:brightness(1) drop-shadow(0 0 5px #ffe477)}to{filter:brightness(1.35) drop-shadow(0 0 18px #ffda49)}}
+/* Use the original matching olive-and-red artwork for all three deck types. */
+.operation-banner .banner-art,.operation-banner.done .banner-art{filter:drop-shadow(2px 3px 1px #1d160dbb)!important}
+.map-banner-prompt{top:58%!important;bottom:auto!important}
