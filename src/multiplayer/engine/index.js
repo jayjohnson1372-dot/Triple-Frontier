@@ -233,10 +233,26 @@ function move(g,s,u,to) {
   log(g,card(g,u).n+' moved to '+front(to)+'.');
 }
 
-const unitChoice = (g,u,action) => ({label:card(g,u).n,id:unit(g,u).id,action});
+// Identical cards in hand can carry different Arms-Dealer bonuses. Show
+// their current value before the player commits a discard or summon.
+function unitChoice(g,u,action,zone) {
+  const d=card(g,u);
+  const strength=action.kind==='transportDest' ? power(g,u,action.s,action.l) : d.p+unit(g,u).bonus;
+  const label=d.n+' · '+strength+' power'+(action.kind==='discard' ? ' · '+d.c+' supply' : '');
+  return {label:zone ? label+' · '+zone : label,id:d.id,action};
+}
 const laneChoice = (lane,action) => ({label:front(lane),lane,action});
 function ask(g,s,message,options,skip=false) {
-  if (options.length) g.prompt = {s,message,options,skip};
+  if (!options.length) return;
+  const copies=new Map();
+  for (const o of options) if (o.id) {
+    if (!copies.has(o.id)) copies.set(o.id,[]);
+    copies.get(o.id).push(o);
+  }
+  for (const group of copies.values()) if (group.length>1) {
+    group.forEach((o,i)=>{ o.label+=' · '+(i+1)+' of '+group.length; });
+  }
+  g.prompt = {s,message,options,skip};
 }
 
 function chooseTarget(g,s,l,u,options) {
@@ -305,10 +321,8 @@ function ability(g,s,l,u) {
     case 'cruiser': draw(g,s,3); break;
     case 'commando': case 'skirmisher':
       if (id==='skirmisher') remove(a,u);
-      ask(g,s,'Remove one card from this battle',[...g.hand[s],...g.discard[s]].map(v=>({
-        ...unitChoice(g,v,{kind:'remove',s,u:v}),
-        label:card(g,v).n+' · '+(g.hand[s].includes(v)?'hand':'discard')
-      })));
+      ask(g,s,'Remove one card from this battle',[...g.hand[s],...g.discard[s]].map(v=>
+        unitChoice(g,v,{kind:'remove',s,u:v},g.hand[s].includes(v)?'hand':'discard')));
       break;
     case 'bugger':
       if (g.hand[s].length >= HAND_LIMIT) break;

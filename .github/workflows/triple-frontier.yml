@@ -25,6 +25,10 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Exercise the built menus and card collection without contacting Firebase
+        run: |
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
+          node tests/browser.mjs
       - id: host
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:
