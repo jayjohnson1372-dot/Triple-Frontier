@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import Multiplayer from './multiplayer/Multiplayer.jsx';
+import { installCampaignSave } from './campaignSave.js';
 import { MotionConfig } from 'motion/react';
 import { audioState, setAmbience, setMusicScene } from './audio.js';
 import {
@@ -18,6 +19,8 @@ import FieldGuide from './components/FieldGuide.jsx';
 import TrainingOverlay from './components/TrainingOverlay.jsx';
 
 start();
+const stopCampaignSave = installCampaignSave();
+if (import.meta.hot) import.meta.hot.dispose(stopCampaignSave);
 
 const screens = {
   menu: Menu,

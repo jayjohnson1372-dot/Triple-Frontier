@@ -27,8 +27,16 @@ jobs:
       - run: npm run build
       - name: Exercise the built menus and card collection without contacting Firebase
         run: |
-          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.56.1
+          npm install --no-save --package-lock=false --ignore-scripts playwright-core@1.62.1
           node tests/browser.mjs
+      - name: Test two clients against isolated Auth and Firestore emulators
+        if: github.ref == 'refs/heads/integration/ranked-multiplayer' || github.event_name == 'workflow_dispatch'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          npm install --prefix "$RUNNER_TEMP/emulator" --no-save firebase-tools@15.26.0
+          node scripts/emulator-config.mjs
+          "$RUNNER_TEMP/emulator/node_modules/.bin/firebase" emulators:exec --project demo-triple-frontier --config .emulators/firebase.json --only auth,firestore "node tests/online-browser.mjs"
       - id: host
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         env:

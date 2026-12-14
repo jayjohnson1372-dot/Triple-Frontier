@@ -112,12 +112,13 @@ export function mountOnline(host, exit, { builder = false } = {}) {
         const [base, authAPI, dbAPI] = await Promise.all(
           ['app', 'auth', 'firestore'].map(id => import(/* @vite-ignore */ sdkUrl + 'firebase-' + id + '.js'))
         );
-        const appName = 'triple-frontier-ranked';
-        const instance = base.getApps().find(a => a.name === appName) || base.initializeApp(config, appName);
-        const auth = authAPI.getAuth(instance);
-        const db = dbAPI.getFirestore(instance);
         const localEmulators = ['localhost','127.0.0.1','[::1]'].includes(location.hostname) &&
           new URLSearchParams(location.search).get('emulators') === '1';
+        const appName = localEmulators ? 'triple-frontier-local' : 'triple-frontier-ranked';
+        const options = localEmulators ? {...config, projectId:'demo-triple-frontier'} : config;
+        const instance = base.getApps().find(a => a.name === appName) || base.initializeApp(options, appName);
+        const auth = authAPI.getAuth(instance);
+        const db = dbAPI.getFirestore(instance);
         if (localEmulators && !instance.__threeFrontsEmulated) {
           authAPI.connectAuthEmulator(auth, 'http://127.0.0.1:9099', {disableWarnings:true});
           dbAPI.connectFirestoreEmulator(db, '127.0.0.1', 8080);

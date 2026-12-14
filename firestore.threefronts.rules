@@ -23,10 +23,10 @@ function tf2DeckValues() {
     'foxtrot':3, 'bombadier':3, 'tank':1, 'light':0, 'truck':5, 'armescort':1, 'dingo':3,
     'jeep':1, 'flak':3, 'rocket':5, 'siege':2, 'goliath':6, 'repellant':2, 'scrapper':1,
     'abrahm':2, 'outpost':3, 'transport':2, 'fracker':5, 'incindiary':2, 'rover':5, 'bulldozer':3,
-    'harley':0, 'hellcat':2, 'panzer':3, 'sherman':4, 'cruiser':4, 'sweeper':4, 'bunker':2,
-    'shockmortar':6, 'fieldcommander':6, 'chief':1, 'armsdealer':4, 'airstriker':4, 'squadleader':1,
-    'valor':1, 'agitator':5, 'searchparty':3, 'survivor':3, 'shadow':3, 'basterds':1, 'easycompany':1,
-    'littleman':4, 'twinster':3, 'pathrazer':5, 'dogfighter':1, 'salvado':5, 'raptor':3, 'airchief':3, 'presser':1
+    'harley':0, 'hellcat':2, 'panzer':3, 'sherman':4, 'cruiser':4, 'sweeper':4, 'fieldcommander':6,
+    'chief':1, 'armsdealer':4, 'airstriker':4, 'squadleader':1, 'valor':1, 'agitator':5, 'searchparty':3,
+    'survivor':3, 'shadow':3, 'basterds':1, 'easycompany':1, 'littleman':4, 'twinster':3, 'pathrazer':5,
+    'dogfighter':1, 'salvado':5, 'raptor':3, 'airchief':3, 'presser':1, 'bunker':2, 'shockmortar':6
   };
 }
 function tf2CopyLimit(cards, id) {

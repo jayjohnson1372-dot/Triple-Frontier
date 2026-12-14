@@ -1,4 +1,4 @@
-import { D as campaignCards } from '../../data.js';
+import { D as campaignCards, rows } from '../../data.js';
 
 // Only the two multiplayer additions need separate definitions. Use the same
 // ID, name, stats and ability text as the campaign for every shared card.
@@ -13,8 +13,8 @@ const multiplayerCards = {
   },
 };
 
-// Construction points apply only to starting decks. Keep the point values
-// in firestore.threefronts.rules in sync when adding cards or changing prices.
+// A seventh field on a row can set its deck price. The original six fields
+// retain their campaign meanings. Run npm run sync:cards for rules changes.
 const pricing = {
   infantry: [0, "Straightforward power with no ability."],
   mortar: [3, "Guaranteed removal when the front has a ground target."],
@@ -121,8 +121,12 @@ for (const [id, card] of Object.entries(multiplayerCards)) {
   if (!Object.hasOwn(definitions, id)) definitions[id] = card;
 }
 
+const overrides = new Map(rows.filter(row => row[6] != null).map(row => [row[0],row[6]]));
 export const CARDS = Object.fromEntries(Object.entries(definitions).map(([id, card]) => {
-  const [deckValue, valueReason] = pricing[id];
+  const [price, explanation] = Object.hasOwn(pricing,id) ? pricing[id] :
+    [3, 'Standard deck value for a new recruit.'];
+  const deckValue = overrides.get(id) ?? price;
+  const valueReason = overrides.has(id) ? 'Deck value set by the card designer.' : explanation;
   return [id, { ...card, deckValue, valueReason }];
 }));
 
