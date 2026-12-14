@@ -105,9 +105,7 @@ async function queueUnit(page,names,playable) {
   return {key,lane,queued,name:names[playable]};
 }
 
-async function tapAndUndo(page,names) {
-  const playable = names.findIndex(name=>Object.values(CARDS).some(c=>c.n===name && c.c<=1));
-  if (playable === -1) return false; // A shuffled opening hand can be too expensive.
+async function tapAndUndo(page,names,playable) {
   const {key,queued} = await queueUnit(page,names,playable);
   await page.locator('.battle-actions [data-tfon=undo]').tap();
   await page.locator(hand+`[data-key="${key}"]`).waitFor();
@@ -115,7 +113,22 @@ async function tapAndUndo(page,names) {
   await page.locator('.wb-hand.can-drag').waitFor();
   assert.equal(await queued.count(),0);
   assert.equal(await page.locator(hand).count(),names.length);
-  return true;
+  // Undo can return the card to a different position in the player's hand.
+  const unit = page.locator(hand+`[data-key="${key}"]`);
+  const front = page.locator('.wb-zone.ally').first();
+  const start = await unit.boundingBox(), target = await front.boundingBox();
+  await page.mouse.move(start.x+start.width/2,start.y+start.height/2);
+  await page.mouse.down();
+  await page.mouse.move(target.x+target.width/2,target.y+target.height/2,{steps:8});
+  await page.mouse.up();
+  await queued.waitFor();
+  await page.locator('.battle-actions [data-tfon=undo]').tap();
+  await unit.waitFor();
+  await page.locator('.wb-hand.can-drag').waitFor();
+  await page.locator('.battle-actions [data-tfon=undo]:disabled').waitFor();
+  assert.equal(await queued.count(),0);
+  console.log('Tap, drag and undo passed for '+names[playable]);
+  return await unit.evaluate(el=>[...el.parentElement.querySelectorAll('[data-tfon=select]')].indexOf(el));
 }
 
 async function playAndVerify(host,guest) {
@@ -125,7 +138,13 @@ async function playAndVerify(host,guest) {
     const names = await guest.locator(hand+' img.original-card').evaluateAll(images=>images.map(img=>img.alt));
     const playable = names.findIndex(name=>Object.values(CARDS).some(c=>
       c.n===name && c.c<=round && !['bunker','transport'].includes(c.id)));
-    const order = playable>=0 ? await queueUnit(guest,names,playable) : null;
+    let order = null;
+    if (playable>=0) {
+      const index = await tapAndUndo(guest,names,playable);
+      const current = await guest.locator(hand+' img.original-card').evaluateAll(images=>images.map(img=>img.alt));
+      assert.equal(current[index],names[playable]);
+      order = await queueUnit(guest,current,index);
+    }
     await guest.click('[data-tfon=commit]');
     await host.locator('.ranked-message').filter({hasText:'Opponent ready'}).waitFor({state:'attached'});
     // With no Spy Plane in play, committed orders remain private until resolution.
@@ -148,7 +167,7 @@ async function playAndVerify(host,guest) {
     }
     assert.equal(powers[0],powers[1]);
     console.log('Both seats revealed '+order.name+' at the same front after turn '+round);
-    return;
+    return round;
   }
   assert.fail('No eligible Ironclad unit by turn three');
 }
@@ -196,14 +215,31 @@ try {
     await checkLayout(host,width,height);
   }
   await checkLayout(guest,390,844);
-  const placed = await tapAndUndo(guest,second.names) || await tapAndUndo(host,first.names);
-  console.log('Both seats share the same fronts and retain private hands. '+
-    (placed ? 'Tap placement and undo passed.' : 'Neither hand could deploy on turn one.'));
+  console.log('Both seats share the same fronts and retain private hands.');
   await guest.reload({waitUntil:'domcontentloaded'});
   const resumed = await openingBoard(guest);
   assert.deepEqual(resumed.terrain,second.terrain);
   assert.deepEqual([...resumed.names].sort(),[...second.names].sort());
-  await playAndVerify(host,guest);
+  const played = await playAndVerify(host,guest);
+  await host.emulateMedia({reducedMotion:'reduce'});
+  for (let round=played+1;round<=7;round++) {
+    for (const page of pages) await page.locator('.tf-round b').filter({hasText:round+' / 7'}).waitFor();
+    await Promise.all(pages.map(page=>page.click('[data-tfon=commit]')));
+  }
+  for (const page of pages) {
+    await page.click('[data-tfon=read-edition]');
+    await page.locator('.tf-reward-card').first().waitFor();
+    assert.equal(await page.locator('.tf-reward-card').count(),3);
+    await page.locator('.tf-reward-card').first().click();
+  }
+  await Promise.all(pages.map(page=>page.click('[data-tfon=confirm-reward]')));
+  for (const page of pages) {
+    await page.locator('[data-tf-series][data-tf-battle="2"]').waitFor();
+    const names = await page.locator('.terrain-accessible-name').allTextContents();
+    assert.equal(new Set([...first.terrain.map(t=>t.name), ...names]).size,6);
+    await page.locator('.wb-hand.can-drag').waitFor();
+  }
+  console.log('Played all seven turns, read the newspaper, drafted on both seats and reached three fresh fronts');
   await guest.click('[data-tfon=field-info]');
   await guest.click('[data-tfon=confirm][data-key=forfeit]');
   await guest.click('[data-tfon=confirm-op]');
