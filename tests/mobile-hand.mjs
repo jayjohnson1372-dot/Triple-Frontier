@@ -22,6 +22,13 @@ export async function checkMobileHand(page, count, {placing=false}={}) {
     const zones = [...board.querySelectorAll('.wb-zone.ally')];
     const issues = [];
     const targets = [];
+    const gear = board.querySelector('.hq-menu-toggle')?.getBoundingClientRect();
+    const enemy = board.querySelector('.enemy-hand').getBoundingClientRect();
+    if (gear && gear.right > enemy.left) issues.push(['settings overlap the enemy hand']);
+    const supply = board.querySelector('.supply-art').getBoundingClientRect();
+    const turn = board.querySelector('.turn-plate').getBoundingClientRect();
+    if (supply.height<28 || turn.bottom > supply.top && turn.right > supply.left)
+      issues.push(['crowded turn and supply',turn.toJSON(),supply.toJSON()]);
     for (const node of [...cards,...orders,...places,...zones]) {
       const box = node.getBoundingClientRect();
       const hit = document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);

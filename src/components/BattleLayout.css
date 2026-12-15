@@ -83,10 +83,14 @@ main.warboard{grid-template-rows:minmax(80px,15dvh) minmax(0,1fr) minmax(125px,2
   .warboard .battle-player-row .battle-hand-row {padding:0;grid-template-rows:minmax(0,1fr)}
   .warboard .battle-player-row .battle-actions {justify-content:center;gap:8px}
   .warboard .battle-player-row .battle-actions button {min-height:44px}
-  .warboard .battle-status .turn-plate {font-size:13px!important;letter-spacing:0;padding:1px 0}
+  .warboard .battle-enemy-row .battle-status .turn-plate {
+    font-size:12px!important;letter-spacing:0;padding:0;border-width:3px!important;white-space:nowrap;
+  }
   .warboard .battle-status .supply-art small {font-size:9px}
   .warboard .battle-status .supply-art b {font-size:20px}
   .warboard .battle-enemy-row .battle-hand-row {min-width:0;grid-template-rows:minmax(0,1fr);padding:1px}
+  .warboard:not(.ranked-warboard) .battle-enemy-row .battle-hand-row {margin-left:46px}
+  .warboard .hq-menu-toggle {width:40px;height:40px;top:4px;left:4px;font-size:22px}
   .warboard .enemy-hand > div {gap:2px}
   .warboard .enemy-hand .hidden-card {max-width:calc((100% - 12px) / 7)}
 
@@ -136,8 +140,7 @@ main.warboard{grid-template-rows:minmax(80px,15dvh) minmax(0,1fr) minmax(125px,2
   main.warboard.ranked-warboard {--hand-height:30dvh}
   .warboard .battle-row.battle-enemy-row {grid-template-columns:minmax(0,1fr) clamp(118px,21vw,180px)!important;gap:3px}
   .warboard .battle-enemy-row .battle-status {flex-direction:row;align-items:stretch}
-  .warboard .battle-enemy-row .turn-plate {display:grid;align-content:center;width:48%;line-height:1!important;padding:0;border-width:3px!important}
+  .warboard .battle-enemy-row .turn-plate {display:grid;align-content:center;width:48%;line-height:1!important}
   .warboard .battle-player-row .battle-actions {gap:4px}
   .warboard .battle-player-row .battle-actions button {min-height:min(42px,13dvh);padding-block:3px}
-  .warboard .hq-menu-toggle {width:38px;height:38px;top:4px;left:4px;font-size:22px}
 }
