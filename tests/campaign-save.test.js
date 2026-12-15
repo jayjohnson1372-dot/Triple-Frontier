@@ -83,6 +83,26 @@ test('reload goes to the depot after a scored battle, with no live board or dupl
   assert.equal(storage.get('triple-frontier.campaign.1'),'classic save');
 });
 
+test('returning to the main menu from the map preserves the campaign checkpoint',t=>{
+  const {slot,storage}=session(t);
+  imm('enter');
+  finish();
+  imm('report'); imm('depot');
+  act('draft',game.S.offers[0]);
+  act('continue');
+  assert.equal(currentView(),'map');
+  const saved=storage.get(slot()), deck=[...game.S.decks[0]], next=game.stages[game.S.battle];
+  assert.ok(saved);
+  imm('menu');
+  assert.equal(currentView(),'menu');
+  imm('enter');
+  assert.equal(currentView(),'map');
+  assert.equal(storage.get(slot()),saved);
+  assert.deepEqual(game.S.decks[0],deck);
+  assert.equal(game.stages[game.S.battle],next);
+  assert.deepEqual(game.S.score,[1,0]);
+});
+
 test('partial battle, queued choices and in-battle deck edits never replace a map checkpoint',t=>{
   const {reload,slot,storage}=session(t);
   imm('enter');
