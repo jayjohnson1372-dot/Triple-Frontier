@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { strict as assert } from 'node:assert';
 import { CARDS, DECKS } from '../src/multiplayer/engine/catalog.js';
+import { checkMobileHand } from './mobile-hand.mjs';
 
 assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8080');
 assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:9099');
@@ -88,6 +89,7 @@ async function checkLayout(page,width,height) {
     return problems;
   },controls);
   assert.deepEqual(issues,[],`Unavailable controls at ${width}x${height}: ${JSON.stringify(issues)}`);
+  if (width<1000) await checkMobileHand(page,5);
 }
 
 async function queueUnit(page,names,playable) {
@@ -96,6 +98,7 @@ async function queueUnit(page,names,playable) {
   await unit.tap();
   const place = page.locator('.wb-zone.can-deploy [data-tfon=place]:enabled').first();
   await place.waitFor();
+  await checkMobileHand(page,names.length,{placing:true});
   const lane = await place.getAttribute('data-key');
   const queued = page.locator(`.wb-front[data-tf-lane="${lane}"] .ally-slots .slot:not(.empty) img.original-card`);
   await place.tap();
@@ -132,12 +135,13 @@ async function tapAndUndo(page,names,playable) {
 }
 
 async function playAndVerify(host,guest) {
-  // Ironclad has only six cards that cost more than three or might
-  // prompt for a target. By turn three the guest has seen seven cards.
+  // A lone Bunker has no troops to garrison. Avoid Transport and Dingo,
+  // whose optional movement can pause the test at reveal or final scoring.
+  // That leaves at least one eligible card after the first seven draws.
   for (let round=1;round<=3;round++) {
     const names = await guest.locator(hand+' img.original-card').evaluateAll(images=>images.map(img=>img.alt));
     const playable = names.findIndex(name=>Object.values(CARDS).some(c=>
-      c.n===name && c.c<=round && !['bunker','transport'].includes(c.id)));
+      c.n===name && c.c<=round && !['dingo','transport'].includes(c.id)));
     let order = null;
     if (playable>=0) {
       const index = await tapAndUndo(guest,names,playable);
@@ -211,7 +215,7 @@ try {
   assert.deepEqual(ids.sort(),[...new Set(ironclad.cards)].sort());
   await guest.keyboard.press('Escape');
   await guest.locator('.tf-dialog').waitFor({state:'hidden'});
-  for (const [width,height] of [[1280,800],[390,844],[844,390],[1280,800]]) {
+  for (const [width,height] of [[1280,800],[320,568],[390,844],[667,375],[844,390],[1280,800]]) {
     await checkLayout(host,width,height);
   }
   await checkLayout(guest,390,844);
@@ -224,6 +228,15 @@ try {
   await host.emulateMedia({reducedMotion:'reduce'});
   for (let round=played+1;round<=7;round++) {
     for (const page of pages) await page.locator('.tf-round b').filter({hasText:round+' / 7'}).waitFor();
+    if (round===4) {
+      // The host has drawn for three rounds without playing a card.
+      const original = host.viewportSize();
+      for (const [width,height] of [[320,568],[390,844],[667,375],[844,390]]) {
+        await host.setViewportSize({width,height});
+        await checkMobileHand(host,7);
+      }
+      await host.setViewportSize(original);
+    }
     await Promise.all(pages.map(page=>page.click('[data-tfon=commit]')));
   }
   for (const page of pages) {

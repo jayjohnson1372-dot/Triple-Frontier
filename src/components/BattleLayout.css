@@ -68,3 +68,79 @@ main.warboard{grid-template-rows:minmax(80px,15dvh) minmax(0,1fr) minmax(125px,2
 @media(max-width:700px){.warboard .battle-row,.warboard .wb-middle{grid-template-columns:minmax(0,1fr) 75px!important}}
 /* Keep the enemy hand's sizing reference stable as cards are discarded. */
 .warboard .enemy-hand > div{width:100%;min-width:0}
+
+/* Both battle modes keep a fixed hand area throughout the turn. Spend less
+   height on the face-down cards, leaving the three drop zones in place. */
+@media (max-width:700px), (max-height:540px) {
+  main.warboard {
+    --opponent-height:clamp(56px,7.5dvh,82px);
+    --hand-height:min(29.5dvh,72vw);
+    grid-template-rows:var(--opponent-height) minmax(0,1fr) var(--hand-height)!important;
+    padding:3px!important;
+    gap:3px!important;
+  }
+  .warboard .battle-row.battle-player-row {gap:3px}
+  .warboard .battle-player-row .battle-hand-row {padding:0;grid-template-rows:minmax(0,1fr)}
+  .warboard .battle-player-row .battle-actions {justify-content:center;gap:8px}
+  .warboard .battle-player-row .battle-actions button {min-height:44px}
+  .warboard .battle-enemy-row .battle-status .turn-plate {
+    font-size:12px!important;letter-spacing:0;padding:0;border-width:3px!important;white-space:nowrap;
+  }
+  .warboard .battle-status .supply-art small {font-size:9px}
+  .warboard .battle-status .supply-art b {font-size:20px}
+  .warboard .battle-enemy-row .battle-hand-row {min-width:0;grid-template-rows:minmax(0,1fr);padding:1px}
+  .warboard:not(.ranked-warboard) .battle-enemy-row .battle-hand-row {margin-left:46px}
+  .warboard .hq-menu-toggle {width:40px;height:40px;top:4px;left:4px;font-size:22px}
+  .warboard .enemy-hand > div {gap:2px}
+  .warboard .enemy-hand .hidden-card {max-width:calc((100% - 12px) / 7)}
+
+  /* Measure the space left after the order buttons, borders and safe areas.
+     Two tracks per card let an odd last row sit on center without overlaps. */
+  .warboard .battle-player-row .wb-bottom:not(.review-lower) {container:player-hand / size}
+  .warboard .wb-hand {--columns:var(--hc);--rows:1}
+  .warboard .battle-player-row .wb-bottom:not(.review-lower) .wb-hand {
+    grid-template-columns:repeat(calc(2 * var(--columns)),minmax(0,1fr));
+    grid-template-rows:repeat(var(--rows),minmax(0,1fr));
+    gap:4px 3px!important;
+    padding:3px 2px 1px!important;
+  }
+  .warboard .battle-player-row .wb-hand > .card {
+    grid-column-end:span 2;
+    align-self:center!important;
+    aspect-ratio:5/7;
+    width:min(100%,calc((100cqh / var(--rows) - 4px) * 5 / 7))!important;
+    height:auto!important;
+    padding:0;
+  }
+  .warboard .battle-player-row .wb-hand > .card .card-lift {pointer-events:none}
+  .warboard .battle-player-row .wb-hand.can-drag .card:hover .card-lift {transform:none}
+  .warboard .battle-player-row .wb-hand .card.selected:not(.drag-source) .card-lift {transform:translateY(-2px)}
+  .warboard .battle-player-row .wb-hand .card.selected {outline:2px solid #ffdb7b;outline-offset:0}
+
+  /* Only split a hand when two rows give each card more readable artwork. */
+  @container player-hand (aspect-ratio < 7/5) {
+    .wb-hand:has(> .card:nth-child(4):last-child) {--columns:2;--rows:2}
+  }
+  @container player-hand (aspect-ratio < 7/4) {
+    .wb-hand:has(> .card:nth-child(5):last-child) {--columns:3;--rows:2}
+    .wb-hand > .card:nth-child(4):nth-last-child(2) {grid-column-start:2}
+  }
+  @container player-hand (aspect-ratio < 21/10) {
+    .wb-hand:has(> .card:nth-child(6):last-child) {--columns:3;--rows:2}
+  }
+  @container player-hand (aspect-ratio < 49/20) {
+    .wb-hand:has(> .card:nth-child(7):last-child) {--columns:4;--rows:2}
+    .wb-hand > .card:nth-child(5):nth-last-child(3) {grid-column-start:2}
+  }
+}
+
+/* On short screens the two counters fit next to each other. */
+@media (max-height:540px) {
+  main.warboard {--opponent-height:clamp(40px,10.5dvh,56px);--hand-height:34dvh}
+  main.warboard.ranked-warboard {--hand-height:30dvh}
+  .warboard .battle-row.battle-enemy-row {grid-template-columns:minmax(0,1fr) clamp(118px,21vw,180px)!important;gap:3px}
+  .warboard .battle-enemy-row .battle-status {flex-direction:row;align-items:stretch}
+  .warboard .battle-enemy-row .turn-plate {display:grid;align-content:center;width:48%;line-height:1!important}
+  .warboard .battle-player-row .battle-actions {gap:4px}
+  .warboard .battle-player-row .battle-actions button {min-height:min(42px,13dvh);padding-block:3px}
+}

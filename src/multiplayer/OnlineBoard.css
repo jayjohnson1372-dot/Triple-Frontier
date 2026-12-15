@@ -47,7 +47,6 @@
   .ranked-strip .btn {font-size:12px; padding:4px 7px; letter-spacing:0}
   .ranked-score>span {display:none}
   .ranked-message {max-width:27%; white-space:normal}
-  .ranked-game main.ranked-warboard {padding:3px!important; gap:3px!important; grid-template-rows:13dvh minmax(0,1fr) 18dvh!important}
   .ranked-warboard .wb-fronts {gap:3px}
   .ranked-warboard .wb-zone {padding:2px 2px 26px}
   .ranked-warboard .wb-zone.ally {padding-bottom:46px}
@@ -67,7 +66,6 @@
 @media(max-height:540px){
   .ranked-strip {min-height:0; padding-block:2px; font-size:12px}
   .ranked-strip .btn {min-height:26px; padding-block:1px; font-size:13px}
-  .ranked-game main.ranked-warboard {grid-template-rows:16dvh minmax(0,1fr) 22dvh!important; gap:3px!important; padding:3px!important}
   .ranked-warboard .wb-front {grid-template-rows:minmax(0,1fr) 12dvh minmax(0,1fr)}
   .ranked-warboard .wb-zone {padding:1px 23px 1px 1px}
   .ranked-warboard .wb-zone.ally,.ranked-warboard .wb-zone.ally.can-deploy {padding-bottom:19px}

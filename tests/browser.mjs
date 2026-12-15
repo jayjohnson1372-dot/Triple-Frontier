@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core';
 import { preview } from 'vite';
 import { strict as assert } from 'node:assert';
 import { CARDS, DECKS } from '../src/multiplayer/engine/catalog.js';
+import { checkMobileHand } from './mobile-hand.mjs';
 
 const ironclad = DECKS.find(deck => deck.id === 'ironclad');
 assert.equal(DECKS.length,12);
@@ -70,6 +71,20 @@ try {
     await menu('How to play').click();
     await page.keyboard.press('Escape');
     await menu('Multiplayer').waitFor();
+    if (width<1000) {
+      await page.emulateMedia({reducedMotion:'reduce'});
+      await campaign.click();
+      await objective.locator('.training-actions').getByRole('button',{name:'Skip training'}).click();
+      await banner.click();
+      await page.getByRole('dialog',{name:'Enemy intelligence'}).getByRole('button',{name:/Understood/}).click();
+      await checkMobileHand(page,5);
+      const affordable = page.locator('.wb-hand .card:not(.poor)').first();
+      if (await affordable.count()) {
+        await affordable.click();
+        await page.locator('.wb-place:enabled').first().waitFor();
+        await checkMobileHand(page,5,{placing:true});
+      }
+    }
     assert.deepEqual(errors,[]);
     console.log('Menu, lobby, deckbuilder, art and return to solo passed at '+width+'x'+height);
     await page.close();

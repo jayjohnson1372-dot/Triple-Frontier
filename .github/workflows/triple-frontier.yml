@@ -34,6 +34,8 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
-          npm install --prefix "$RUNNER_TEMP/emulator" --no-save firebase-tools@15.26.0
+          # Resolve the emulator CLI against the last working package set.
+          # The newer netmask 2.1.3 tarball is unavailable from npm.
+          npm install --prefix "$RUNNER_TEMP/emulator" --no-save --before=2026-12-14T21:38:00Z firebase-tools@15.26.0
           node scripts/emulator-config.mjs
           "$RUNNER_TEMP/emulator/node_modules/.bin/firebase" emulators:exec --project demo-triple-frontier --config .emulators/firebase.json --only auth,firestore "node tests/online-browser.mjs"
